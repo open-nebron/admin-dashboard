@@ -1,0 +1,336 @@
+export const ADMIN_API_URL = (
+  process.env.NEXT_PUBLIC_ADMIN_API_URL || 'https://admin-api.nebron.live'
+).replace(/\/+$/, '');
+
+export const WEB_URL = (
+  process.env.NEXT_PUBLIC_WEB_URL || 'https://app.nebron.live'
+).replace(/\/+$/, '');
+
+const TOKEN_STORAGE_KEY = 'nebron_admin_token';
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(init.headers as Record<string, string> | undefined),
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${ADMIN_API_URL}${path}`, {
+    ...init,
+    headers,
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.error?.message || data?.message || `HTTP ${res.status}`);
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export interface AdminUser {
+  userId: string;
+  username: string;
+  name: string | null;
+  email: string | null;
+  avatarUrl: string | null;
+}
+
+export interface OverviewResponse {
+  kpis: {
+    totalUsers: number;
+    verifiedUsers: number;
+    bannedUsers: number;
+    privateUsers: number;
+    adminUsers: number;
+    totalSpaces: number;
+    verifiedSpaces: number;
+    openSpaces: number;
+    totalChannels: number;
+    totalPosts: number;
+    totalReels: number;
+    totalStories: number;
+    totalBots: number;
+    messagesToday: number;
+    activeVoiceUsers: number;
+    activeVoiceRooms: number;
+  };
+  visibilityDistribution: Array<{ name: string; value: number; color: string }>;
+  growthSeries: Array<{ date: string; label: string; users: number; spaces: number; posts: number; reels: number }>;
+  topSpaces: Array<{
+    id: string;
+    name: string;
+    iconUrl: string | null;
+    memberCount: number;
+    visibility: string;
+    verified: boolean;
+    category: string | null;
+  }>;
+}
+
+export interface AnalyticsResponse {
+  range: string;
+  series: Array<{ date: string; label: string; users: number; spaces: number; posts: number; reels: number }>;
+  engagement: {
+    reelViews: number;
+    totalLikes: number;
+    totalComments: number;
+    totalShares: number;
+    totalSaves: number;
+    postLikes: number;
+    reelLikes: number;
+  };
+  channelTypes: Array<{ kind: string; count: number }>;
+  topCreators: Array<{
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+    followerCount: number;
+    followingCount: number;
+  }>;
+  topSpaces: OverviewResponse['topSpaces'];
+  funnel: {
+    verifiedRate: number;
+    privateRate: number;
+    bannedRate: number;
+    openSpaceRate: number;
+  };
+}
+
+export interface ManagedUser {
+  userId: string;
+  username: string;
+  name: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  verified: boolean;
+  isBanned: boolean;
+  banReason: string | null;
+  isPrivate: boolean;
+  isAdmin: boolean;
+  followerCount: number;
+  followingCount: number;
+  createdAt: string | null;
+}
+
+export interface ManagedSpace {
+  id: string;
+  name: string;
+  description: string | null;
+  iconUrl: string | null;
+  bannerUrl: string | null;
+  ownerId: string;
+  memberCount: number;
+  visibility: 'open' | 'public' | 'unlisted' | 'private';
+  category: string | null;
+  verified: boolean;
+  createdAt: string | null;
+}
+
+export interface ContentItem {
+  id: string;
+  type: 'posts' | 'reels';
+  text: string;
+  mediaUrl: string | null;
+  videoUrl: string | null;
+  likeCount: number;
+  commentCount: number;
+  viewCount: number;
+  deleted: boolean;
+  createdAt: string | null;
+  author: {
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+  };
+}
+
+export interface BotItem {
+  id: string;
+  name: string;
+  description: string | null;
+  avatarUrl: string | null;
+  ownerId: string | null;
+  ownerUsername: string | null;
+  verified: boolean;
+  disabled: boolean;
+  createdAt: string | null;
+}
+
+export interface LiveVoiceResponse {
+  totalParticipants: number;
+  rooms: Array<{
+    spaceId: string;
+    spaceName: string;
+    spaceIconUrl: string | null;
+    channelId: string;
+    channelName: string;
+    participants: Array<{
+      userId: string;
+      username: string;
+      name: string | null;
+      avatarUrl: string | null;
+      muted: boolean;
+      deafened: boolean;
+    }>;
+  }>;
+}
+
+export interface SystemHealthResponse {
+  checkedAt: string;
+  services: Array<{
+    name: string;
+    status: 'healthy' | 'degraded' | 'down';
+    httpCode: number | null;
+    latencyMs: number;
+  }>;
+  redis: {
+    status: string;
+    dbSize: number;
+    usedMemoryHuman: string;
+    connectedClients: number;
+  };
+}
+
+export interface AuditLogItem {
+  id: string;
+  actorId: string;
+  actorUsername: string;
+  actorName: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details: Record<string, unknown>;
+  ip: string | null;
+  createdAt: string | null;
+}
+
+export const adminApi = {
+  getZenuxsConfig: () =>
+    apiFetch<{ clientId: string; authServer: string; scope?: string }>('/auth/zenuxs/config'),
+  exchangeZenuxsCode: async (body: { code: string; codeVerifier: string; redirectUri: string }) => {
+    const res = await apiFetch<{ admin: AdminUser; token: string }>('/auth/zenuxs/exchange', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    if (res.token) setStoredToken(res.token);
+    return res;
+  },
+  getMe: () => apiFetch<{ admin: AdminUser }>('/auth/me'),
+  logout: async () => {
+    await apiFetch('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setStoredToken(null);
+  },
+
+  getOverview: () => apiFetch<OverviewResponse>('/admin/overview'),
+  getAnalytics: (range: '7d' | '30d' | '90d') => apiFetch<AnalyticsResponse>(`/admin/analytics?range=${range}`),
+  getUsers: (params: { q?: string; filter?: string; page?: number }) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.filter) qs.set('filter', params.filter);
+    if (params.page) qs.set('page', String(params.page));
+    return apiFetch<{ users: ManagedUser[]; total: number; page: number; limit: number }>(`/admin/users?${qs}`);
+  },
+  toggleUserVerify: (userId: string, value: boolean) =>
+    apiFetch(`/admin/users/${encodeURIComponent(userId)}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    }),
+  toggleUserBan: (userId: string, value: boolean, reason?: string) =>
+    apiFetch(`/admin/users/${encodeURIComponent(userId)}/ban`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value, reason }),
+    }),
+  toggleUserAdmin: (userId: string, value: boolean) =>
+    apiFetch(`/admin/users/${encodeURIComponent(userId)}/admin`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    }),
+
+  getSpaces: (params: { q?: string; visibility?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.visibility) qs.set('visibility', params.visibility);
+    return apiFetch<{ spaces: ManagedSpace[]; total: number }>(`/admin/spaces?${qs}`);
+  },
+  toggleSpaceVerify: (spaceId: string, value: boolean) =>
+    apiFetch(`/admin/spaces/${encodeURIComponent(spaceId)}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    }),
+  updateSpaceVisibility: (spaceId: string, visibility: 'open' | 'public' | 'unlisted' | 'private') =>
+    apiFetch(`/admin/spaces/${encodeURIComponent(spaceId)}/visibility`, {
+      method: 'PATCH',
+      body: JSON.stringify({ visibility }),
+    }),
+  deleteSpace: (spaceId: string) =>
+    apiFetch(`/admin/spaces/${encodeURIComponent(spaceId)}`, { method: 'DELETE' }),
+
+  getContent: (params: { type: 'posts' | 'reels'; q?: string; showDeleted?: boolean }) => {
+    const qs = new URLSearchParams({ type: params.type });
+    if (params.q) qs.set('q', params.q);
+    if (params.showDeleted) qs.set('showDeleted', 'true');
+    return apiFetch<{ type: string; items: ContentItem[] }>(`/admin/content?${qs}`);
+  },
+  deleteContent: (type: 'posts' | 'reels', id: string) =>
+    apiFetch(`/admin/content/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  restoreContent: (type: 'posts' | 'reels', id: string) =>
+    apiFetch(`/admin/content/${type}/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
+
+  getBots: () => apiFetch<{ bots: BotItem[] }>('/admin/bots'),
+  toggleBotVerify: (botId: string, value: boolean) =>
+    apiFetch(`/admin/bots/${encodeURIComponent(botId)}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    }),
+  toggleBotDisable: (botId: string, value: boolean) =>
+    apiFetch(`/admin/bots/${encodeURIComponent(botId)}/disable`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    }),
+
+  getLiveVoice: () => apiFetch<LiveVoiceResponse>('/admin/voice/live'),
+  getSystemHealth: () => apiFetch<SystemHealthResponse>('/admin/system/health'),
+  getAuditLogs: () => apiFetch<{ logs: AuditLogItem[] }>('/admin/audit-logs'),
+
+  async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
+    const token = getStoredToken();
+    const res = await fetch(`${ADMIN_API_URL}/admin/export/${resource}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nebron-${resource}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+};
