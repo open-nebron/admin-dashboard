@@ -173,6 +173,80 @@ export interface PlatformConfigResponse {
   changedCount?: number;
 }
 
+export type PlanId = 'free' | 'crystel_lite' | 'crystel';
+
+export interface PlanLimits {
+  maxFileUploadMb: number;
+  maxImageUploadMb: number;
+  maxVideoUploadMb: number;
+  maxAudioUploadMb: number;
+  maxReelVideoMb: number;
+  maxReelDurationSeconds: number;
+  maxStoryDurationSeconds: number;
+  maxMessageLength: number;
+  maxSpacesJoined: number;
+  maxSpacesOwned: number;
+  maxUsersPerGroup: number;
+  messagesPerMinute: number;
+  maxStreamQuality: '720p' | '1080p' | '1440p' | '4k';
+  maxStreamFps: 30 | 60;
+  includedBoosts: number;
+  boostDiscountPct: number;
+  customEmojisEverywhere: boolean;
+  animatedAvatar: boolean;
+  profileBanner: boolean;
+  customProfileTheme: boolean;
+  badgeEnabled: boolean;
+  customSoundboard: boolean;
+  hdAudio: boolean;
+}
+
+export interface PremiumPlan {
+  id: PlanId;
+  enabled: boolean;
+  highlighted: boolean;
+  sortOrder: number;
+  name: string;
+  tagline: string;
+  badgeLabel: string;
+  badgeColor: string;
+  monthlyPriceInr: number;
+  yearlyPriceInr: number;
+  monthlyPriceUsd: number;
+  yearlyPriceUsd: number;
+  trialDays: number;
+  features: string[];
+  limits: PlanLimits;
+}
+
+export interface PlanSubscriber {
+  userId: string;
+  username: string;
+  name: string | null;
+  avatarUrl: string | null;
+  planId: 'crystel_lite' | 'crystel';
+  billingCycle: 'monthly' | 'yearly' | 'lifetime' | 'custom';
+  status: string;
+  grantedBy: string | null;
+  note: string;
+  startedAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface PlansResponse {
+  plans: PremiumPlan[];
+  defaults: PremiumPlan[];
+  updatedAt: string | null;
+  stats: {
+    crystelLiteCount: number;
+    crystelCount: number;
+    totalPaid: number;
+    mrrInr: number;
+    mrrUsd: number;
+  };
+  subscribers: PlanSubscriber[];
+}
+
 export type AnalyticsRange = '1h' | '6h' | '24h' | '7d' | '30d' | '90d' | '365d' | 'all';
 
 export interface AnalyticsResponse {
@@ -415,6 +489,32 @@ export const adminApi = {
     apiFetch<PlatformConfigResponse>('/admin/config/reset', {
       method: 'POST',
       body: JSON.stringify(section ? { section } : {}),
+    }),
+
+  getPlans: () => apiFetch<PlansResponse>('/admin/plans'),
+  updatePlan: (id: PlanId, payload: Partial<Omit<PremiumPlan, 'id' | 'limits'>> & { limits?: Partial<PlanLimits> }) =>
+    apiFetch<{ plan: PremiumPlan; plans: PremiumPlan[]; updatedAt: string }>(`/admin/plans/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  resetPlan: (id: PlanId) =>
+    apiFetch<{ plan: PremiumPlan; plans: PremiumPlan[]; updatedAt: string }>(`/admin/plans/${id}/reset`, {
+      method: 'POST',
+    }),
+  grantSubscription: (payload: {
+    userId: string;
+    planId: 'crystel_lite' | 'crystel';
+    billingCycle: 'monthly' | 'yearly' | 'lifetime' | 'custom';
+    durationDays?: number;
+    note?: string;
+  }) =>
+    apiFetch<{ ok: boolean; userId: string; planId: string; expiresAt: string | null }>(
+      '/admin/subscriptions/grant',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  revokeSubscription: (userId: string) =>
+    apiFetch<{ ok: boolean }>(`/admin/subscriptions/${encodeURIComponent(userId)}/revoke`, {
+      method: 'POST',
     }),
 
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {

@@ -11,6 +11,7 @@ import {
   Eye,
   FileText,
   Film,
+  Gem,
   Heart,
   Layers,
   LayoutDashboard,
@@ -64,6 +65,7 @@ import {
   type SystemHealthResponse,
 } from '@/lib/admin-api';
 import { ConfigPanel } from '@/components/config-panel';
+import { PlansPanel } from '@/components/plans-panel';
 
 type TabId =
   | 'overview'
@@ -74,6 +76,7 @@ type TabId =
   | 'bots'
   | 'voice'
   | 'health'
+  | 'plans'
   | 'config'
   | 'audit';
 
@@ -86,6 +89,7 @@ const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ c
   { id: 'bots', label: 'Bots & Apps', icon: Bot },
   { id: 'voice', label: 'Live Voice', icon: Volume2 },
   { id: 'health', label: 'System Health', icon: Server },
+  { id: 'plans', label: 'Crystel Plans', icon: Gem },
   { id: 'config', label: 'Platform Config', icon: SlidersHorizontal },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ];
@@ -1271,6 +1275,9 @@ export function AdminApp() {
               </div>
             </div>
           )}
+
+          {/* CRYSTEL PLANS */}
+          {tab === 'plans' && <PlansPanel notify={notify} />}
 
           {/* PLATFORM CONFIG */}
           {tab === 'config' && <ConfigPanel notify={notify} />}
