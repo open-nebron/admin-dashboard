@@ -188,6 +188,9 @@ export function AdminApp() {
   const [bots, setBots] = useState<BotItem[]>([]);
   const [liveVoice, setLiveVoice] = useState<LiveVoiceResponse | null>(null);
   const [health, setHealth] = useState<SystemHealthResponse | null>(null);
+  const [latencyHistory, setLatencyHistory] = useState<
+    Record<string, Array<{ ts: string; ms: number; status: 'healthy' | 'degraded' | 'down' }>>
+  >({});
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -226,7 +229,18 @@ export function AdminApp() {
       } else if (tab === 'voice') {
         setLiveVoice(await adminApi.getLiveVoice());
       } else if (tab === 'health') {
-        setHealth(await adminApi.getSystemHealth());
+        const res = await adminApi.getSystemHealth();
+        setHealth(res);
+        const ts = new Date().toLocaleTimeString(undefined, { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setLatencyHistory((prev) => {
+          const next = { ...prev };
+          for (const svc of res.services) {
+            const list = next[svc.name] ? [...next[svc.name]] : [];
+            list.push({ ts, ms: svc.latencyMs, status: svc.status });
+            next[svc.name] = list.slice(-30);
+          }
+          return next;
+        });
       } else if (tab === 'audit') {
         setAuditLogs((await adminApi.getAuditLogs()).logs);
       }
@@ -247,6 +261,35 @@ export function AdminApp() {
     const t = setInterval(() => {
       adminApi.getLiveVoice().then(setLiveVoice).catch(() => undefined);
     }, 10000);
+    return () => clearInterval(t);
+  }, [admin, tab]);
+
+  // Auto-poll system health every 5s to animate per-service latency bars
+  useEffect(() => {
+    if (!admin || tab !== 'health') return;
+    const t = setInterval(() => {
+      adminApi
+        .getSystemHealth()
+        .then((res) => {
+          setHealth(res);
+          const ts = new Date().toLocaleTimeString(undefined, {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+          setLatencyHistory((prev) => {
+            const next = { ...prev };
+            for (const svc of res.services) {
+              const list = next[svc.name] ? [...next[svc.name]] : [];
+              list.push({ ts, ms: svc.latencyMs, status: svc.status });
+              next[svc.name] = list.slice(-30);
+            }
+            return next;
+          });
+        })
+        .catch(() => undefined);
+    }, 5000);
     return () => clearInterval(t);
   }, [admin, tab]);
 
@@ -1116,28 +1159,72 @@ export function AdminApp() {
           {/* SYSTEM HEALTH */}
           {tab === 'health' && health && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {health.services.map((s) => (
-                  <div key={s.name} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-white">{s.name}</p>
-                      <p className="text-[11px] text-zinc-500 mt-0.5">
-                        HTTP {s.httpCode ?? '—'} · {s.latencyMs}ms
-                      </p>
+              <div className="flex items-center justify-between text-xs text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Live latency monitor · polling every 5s (last 30 samples)
+                </span>
+                <span className="font-mono text-[11px] text-zinc-500">
+                  Checked {new Date(health.checkedAt).toLocaleTimeString()}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {health.services.map((s) => {
+                  const hist = latencyHistory[s.name] || [{ ts: 'now', ms: s.latencyMs, status: s.status }];
+                  const maxMs = Math.max(20, ...hist.map((h) => h.ms));
+                  const avgMs = Math.round(hist.reduce((acc, h) => acc + h.ms, 0) / hist.length);
+                  const peakMs = Math.max(...hist.map((h) => h.ms));
+                  return (
+                    <div key={s.name} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">{s.name}</p>
+                          <p className="text-[11px] text-zinc-500 mt-0.5 font-mono">
+                            HTTP {s.httpCode ?? '—'} · <span className="text-zinc-200">{s.latencyMs}ms</span> · avg {avgMs}ms · peak {peakMs}ms
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                            s.status === 'healthy'
+                              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                              : s.status === 'degraded'
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                          }`}
+                        >
+                          {s.status}
+                        </span>
+                      </div>
+
+                      {/* Animated per-service latency bars */}
+                      <div className="flex items-end gap-[3px] h-14 pt-2 border-t border-zinc-800/60">
+                        {Array.from({ length: Math.max(0, 30 - hist.length) }).map((_, idx) => (
+                          <div key={`pad-${idx}`} className="flex-1 h-1 rounded-sm bg-zinc-800/50" />
+                        ))}
+                        {hist.map((pt, idx) => {
+                          const heightPct = Math.max(10, Math.round((pt.ms / maxMs) * 100));
+                          const barColor =
+                            pt.status === 'down'
+                              ? 'bg-rose-500'
+                              : pt.ms > 250
+                              ? 'bg-rose-400'
+                              : pt.ms > 80
+                              ? 'bg-amber-400'
+                              : 'bg-emerald-400';
+                          return (
+                            <div
+                              key={`${pt.ts}-${idx}`}
+                              title={`${pt.ts}: ${pt.ms}ms (${pt.status})`}
+                              className={`flex-1 rounded-t-sm transition-all duration-300 ${barColor}`}
+                              style={{ height: `${heightPct}%` }}
+                            />
+                          );
+                        })}
+                      </div>
                     </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
-                        s.status === 'healthy'
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                          : s.status === 'degraded'
-                          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                          : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                      }`}
-                    >
-                      {s.status}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5">
