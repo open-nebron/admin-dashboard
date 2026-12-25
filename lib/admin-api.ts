@@ -149,6 +149,20 @@ export interface PlatformConfig {
     openCommunitiesEnabled: boolean;
     maxBotsPerUser: number;
   };
+  mobileUpdate: {
+    enabled: boolean;
+    mode: 'none' | 'optional' | 'force';
+    latestVersion: string;
+    minSupportedVersion: string;
+    androidDownloadUrl: string;
+    iosDownloadUrl: string;
+    title: string;
+    message: string;
+    releaseNotes: string;
+    forceButtonText: string;
+    dismissButtonText: string;
+    allowSkipVersion: boolean;
+  };
 }
 
 export interface PlatformConfigResponse {

@@ -16,11 +16,13 @@ interface FieldDef {
   key: string;
   label: string;
   description: string;
-  type: 'number' | 'boolean' | 'text';
+  type: 'number' | 'boolean' | 'text' | 'textarea' | 'select';
   unit?: string;
   min?: number;
   max?: number;
   live?: boolean;
+  options?: Array<{ value: string; label: string }>;
+  placeholder?: string;
 }
 
 interface SectionDef {
@@ -31,6 +33,36 @@ interface SectionDef {
 }
 
 const SECTIONS: SectionDef[] = [
+  {
+    id: 'mobileUpdate',
+    title: 'Mobile App Updates',
+    description: 'Optional or forced updates for Android & iOS. Web auto-updates on reload.',
+    fields: [
+      { key: 'enabled', label: 'Update checks enabled', description: 'Master toggle for mobile update prompts.', type: 'boolean', live: true },
+      {
+        key: 'mode',
+        label: 'Update mode',
+        description: 'None pauses prompts (min version still forces). Optional lets users dismiss. Force blocks older versions.',
+        type: 'select',
+        live: true,
+        options: [
+          { value: 'none', label: 'None (off)' },
+          { value: 'optional', label: 'Optional update' },
+          { value: 'force', label: 'Force update' },
+        ],
+      },
+      { key: 'latestVersion', label: 'Latest version', description: 'Semver string, e.g. 1.2.0. Users below this see the prompt.', type: 'text', placeholder: '1.0.0', live: true },
+      { key: 'minSupportedVersion', label: 'Min supported version', description: 'Any app strictly below this is always force-updated.', type: 'text', placeholder: '1.0.0', live: true },
+      { key: 'androidDownloadUrl', label: 'Android APK / Play Store URL', description: 'Opened when Android users tap Update.', type: 'text', placeholder: 'https://drive.zenuxs.in/...', live: true },
+      { key: 'iosDownloadUrl', label: 'iOS App Store / TestFlight URL', description: 'Opened when iOS users tap Update.', type: 'text', placeholder: 'https://apps.apple.com/...', live: true },
+      { key: 'title', label: 'Prompt title', description: 'Heading displayed in the mobile update modal.', type: 'text', placeholder: 'Update available', live: true },
+      { key: 'message', label: 'Prompt message', description: 'Short summary shown below the title.', type: 'text', placeholder: 'A new version is ready.', live: true },
+      { key: 'releaseNotes', label: 'Release notes (one per line)', description: 'Shown as bullet points inside the update prompt.', type: 'textarea', placeholder: 'Faster message delivery\nVoice channel stability fixes', live: true },
+      { key: 'forceButtonText', label: 'Update button label', description: 'Primary action button text.', type: 'text', placeholder: 'Update now', live: true },
+      { key: 'dismissButtonText', label: 'Dismiss button label', description: 'Secondary button text (optional mode only).', type: 'text', placeholder: 'Later', live: true },
+      { key: 'allowSkipVersion', label: 'Allow "Skip this version"', description: 'Lets users hide optional prompts until a newer version ships.', type: 'boolean', live: true },
+    ],
+  },
   {
     id: 'platform',
     title: 'Platform & Maintenance',
@@ -465,13 +497,45 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
                               }`}
                             />
                           </button>
+                        ) : f.type === 'select' ? (
+                          <select
+                            value={String(val ?? '')}
+                            onChange={(e) => updateField(sec.id, f.key, e.target.value)}
+                            className={`w-full sm:w-52 rounded-lg border bg-zinc-950 px-3 py-1.5 text-xs text-white focus:outline-none ${
+                              isDirty
+                                ? 'border-amber-500/60 focus:border-amber-400'
+                                : 'border-zinc-800 focus:border-indigo-500'
+                            }`}
+                          >
+                            {(f.options || []).map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : f.type === 'textarea' ? (
+                          <textarea
+                            rows={3}
+                            value={String(val ?? '')}
+                            onChange={(e) => updateField(sec.id, f.key, e.target.value)}
+                            placeholder={f.placeholder || ''}
+                            className={`w-full sm:w-80 rounded-lg border bg-zinc-950 px-3 py-1.5 text-xs text-white focus:outline-none resize-y ${
+                              isDirty
+                                ? 'border-amber-500/60 focus:border-amber-400'
+                                : 'border-zinc-800 focus:border-indigo-500'
+                            }`}
+                          />
                         ) : f.type === 'text' ? (
                           <input
                             type="text"
                             value={String(val ?? '')}
                             onChange={(e) => updateField(sec.id, f.key, e.target.value)}
-                            placeholder="Optional message…"
-                            className="w-full sm:w-72 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                            placeholder={f.placeholder || 'Optional message…'}
+                            className={`w-full sm:w-80 rounded-lg border bg-zinc-950 px-3 py-1.5 text-xs text-white focus:outline-none ${
+                              isDirty
+                                ? 'border-amber-500/60 focus:border-amber-400'
+                                : 'border-zinc-800 focus:border-indigo-500'
+                            }`}
                           />
                         ) : (
                           <div className="flex items-center gap-2">
