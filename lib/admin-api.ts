@@ -89,8 +89,11 @@ export interface OverviewResponse {
   }>;
 }
 
+export type AnalyticsRange = '1h' | '6h' | '24h' | '7d' | '30d' | '90d' | '365d' | 'all';
+
 export interface AnalyticsResponse {
   range: string;
+  granularity?: string;
   series: Array<{ date: string; label: string; users: number; spaces: number; posts: number; reels: number }>;
   engagement: {
     reelViews: number;
@@ -248,7 +251,7 @@ export const adminApi = {
   },
 
   getOverview: () => apiFetch<OverviewResponse>('/admin/overview'),
-  getAnalytics: (range: '7d' | '30d' | '90d') => apiFetch<AnalyticsResponse>(`/admin/analytics?range=${range}`),
+  getAnalytics: (range: AnalyticsRange) => apiFetch<AnalyticsResponse>(`/admin/analytics?range=${range}`),
   getUsers: (params: { q?: string; filter?: string; page?: number }) => {
     const qs = new URLSearchParams();
     if (params.q) qs.set('q', params.q);

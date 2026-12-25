@@ -51,6 +51,7 @@ import {
   adminApi,
   WEB_URL,
   type AdminUser,
+  type AnalyticsRange,
   type AnalyticsResponse,
   type AuditLogItem,
   type BotItem,
@@ -174,7 +175,7 @@ export function AdminApp() {
   // Data states
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
-  const [analyticsRange, setAnalyticsRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>('30d');
   const [usersData, setUsersData] = useState<{ users: ManagedUser[]; total: number }>({ users: [], total: 0 });
   const [userSearch, setUserSearch] = useState('');
   const [userFilter, setUserFilter] = useState('all');
@@ -605,17 +606,26 @@ export function AdminApp() {
           {tab === 'analytics' && analytics && (
             <>
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="inline-flex rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
-                  {(['7d', '30d', '90d'] as const).map((r) => (
+                <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+                  {([
+                    { id: '1h', label: '1H' },
+                    { id: '6h', label: '6H' },
+                    { id: '24h', label: '24H' },
+                    { id: '7d', label: '7D' },
+                    { id: '30d', label: '30D' },
+                    { id: '90d', label: '90D' },
+                    { id: '365d', label: '365D' },
+                    { id: 'all', label: 'All Time' },
+                  ] as Array<{ id: AnalyticsRange; label: string }>).map((r) => (
                     <button
-                      key={r}
+                      key={r.id}
                       type="button"
-                      onClick={() => setAnalyticsRange(r)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold uppercase ${
-                        analyticsRange === r ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
+                      onClick={() => setAnalyticsRange(r.id)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        analyticsRange === r.id ? 'bg-indigo-600 text-white' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
-                      {r}
+                      {r.label}
                     </button>
                   ))}
                 </div>
@@ -647,7 +657,16 @@ export function AdminApp() {
 
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
                 <div className="xl:col-span-2 rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5">
-                  <h3 className="text-sm font-semibold text-white mb-4">Daily Activity ({analytics.range})</h3>
+                  <h3 className="text-sm font-semibold text-white mb-4">
+                    {analytics.granularity === 'monthly'
+                      ? 'Monthly Activity'
+                      : analytics.granularity === 'hourly'
+                      ? 'Hourly Activity'
+                      : analytics.granularity === 'sub-hourly'
+                      ? 'Live Activity'
+                      : 'Daily Activity'}{' '}
+                    ({analytics.range === 'all' ? 'All Time' : analytics.range.toUpperCase()})
+                  </h3>
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={analytics.series}>
