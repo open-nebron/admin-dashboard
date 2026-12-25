@@ -38,6 +38,7 @@ const LIMIT_NUM_FIELDS: Array<{ key: keyof PlanLimits; label: string; unit: stri
   { key: 'messagesPerMinute', label: 'Messages / min rate limit', unit: '/min', min: 1, max: 600 },
   { key: 'includedBoosts', label: 'Included Space Boosts', unit: 'boosts', min: 0, max: 50 },
   { key: 'boostDiscountPct', label: 'Extra boost discount', unit: '%', min: 0, max: 100 },
+  { key: 'zenuxsDriveBoostGb', label: 'Zenuxs Drive storage boost', unit: 'GB', min: 0, max: 10240 },
 ];
 
 const LIMIT_BOOL_FIELDS: Array<{ key: keyof PlanLimits; label: string; desc: string }> = [
@@ -124,10 +125,14 @@ function PlanPreviewCard({ plan, billing }: { plan: PremiumPlan; billing: 'month
         ))}
       </ul>
 
-      <div className="pt-2 border-t border-zinc-800/70 grid grid-cols-3 gap-2 text-[10px] font-mono text-zinc-400">
+      <div className="pt-2 border-t border-zinc-800/70 grid grid-cols-4 gap-2 text-[10px] font-mono text-zinc-400">
         <div>
           <span className="text-zinc-500 block">Upload</span>
           <span className="text-zinc-200">{plan.limits.maxFileUploadMb}MB</span>
+        </div>
+        <div>
+          <span className="text-zinc-500 block">Drive</span>
+          <span className="text-zinc-200">+{plan.limits.zenuxsDriveBoostGb ?? 0}GB</span>
         </div>
         <div>
           <span className="text-zinc-500 block">Stream</span>

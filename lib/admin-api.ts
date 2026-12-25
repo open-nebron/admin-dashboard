@@ -192,6 +192,7 @@ export interface PlanLimits {
   maxStreamFps: 30 | 60;
   includedBoosts: number;
   boostDiscountPct: number;
+  zenuxsDriveBoostGb: number;
   customEmojisEverywhere: boolean;
   animatedAvatar: boolean;
   profileBanner: boolean;
