@@ -89,6 +89,76 @@ export interface OverviewResponse {
   }>;
 }
 
+export interface PlatformConfig {
+  groups: { maxUsersPerGroup: number; maxGroupNameLength: number };
+  spaces: {
+    maxUsersPerSpace: number;
+    maxSpacesPerUser: number;
+    maxChannelsPerSpace: number;
+    maxRolesPerSpace: number;
+    maxCustomEmojisPerSpace: number;
+    maxAssetUploadMb: number;
+  };
+  voice: {
+    maxUsersPerVc: number;
+    maxUsersPerGroupCall: number;
+    maxVcVideoStreams: number;
+    maxCallDurationSeconds: number;
+    voiceEnabled: boolean;
+  };
+  uploads: {
+    maxFileUploadMb: number;
+    maxImageUploadMb: number;
+    maxVideoUploadMb: number;
+    maxAudioUploadMb: number;
+    uploadsEnabled: boolean;
+  };
+  reels: {
+    maxVideoMb: number;
+    maxThumbnailMb: number;
+    minDurationSeconds: number;
+    maxDurationSeconds: number;
+    maxCaptionLength: number;
+  };
+  stories: {
+    maxImageMb: number;
+    maxVideoMb: number;
+    maxDurationSeconds: number;
+    ttlHours: number;
+  };
+  posts: {
+    maxImageMb: number;
+    maxCaptionLength: number;
+  };
+  chat: {
+    maxMessageLength: number;
+    wsMaxConnectionsPerUser: number;
+    allowE2eOnlyMode: boolean;
+  };
+  rateLimits: {
+    messagesPerMinute: number;
+    groupCreatesPerMinute: number;
+    uploadsPerMinute: number;
+    apiRequestsPerMinute: number;
+    loginAttemptsPerMinute: number;
+  };
+  platform: {
+    maintenanceMode: boolean;
+    maintenanceMessage: string;
+    registrationEnabled: boolean;
+    openCommunitiesEnabled: boolean;
+    maxBotsPerUser: number;
+  };
+}
+
+export interface PlatformConfigResponse {
+  config: PlatformConfig;
+  defaults: PlatformConfig;
+  updatedAt: string | null;
+  updatedBy: string | null;
+  changedCount?: number;
+}
+
 export type AnalyticsRange = '1h' | '6h' | '24h' | '7d' | '30d' | '90d' | '365d' | 'all';
 
 export interface AnalyticsResponse {
@@ -320,6 +390,18 @@ export const adminApi = {
   getLiveVoice: () => apiFetch<LiveVoiceResponse>('/admin/voice/live'),
   getSystemHealth: () => apiFetch<SystemHealthResponse>('/admin/system/health'),
   getAuditLogs: () => apiFetch<{ logs: AuditLogItem[] }>('/admin/audit-logs'),
+
+  getConfig: () => apiFetch<PlatformConfigResponse>('/admin/config'),
+  updateConfig: (patch: Partial<{ [K in keyof PlatformConfig]: Partial<PlatformConfig[K]> }>) =>
+    apiFetch<PlatformConfigResponse>('/admin/config', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  resetConfig: (section?: keyof PlatformConfig) =>
+    apiFetch<PlatformConfigResponse>('/admin/config/reset', {
+      method: 'POST',
+      body: JSON.stringify(section ? { section } : {}),
+    }),
 
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
     const token = getStoredToken();

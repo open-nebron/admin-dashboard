@@ -26,6 +26,7 @@ import {
   Server,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   TrendingUp,
   Users,
@@ -62,6 +63,7 @@ import {
   type OverviewResponse,
   type SystemHealthResponse,
 } from '@/lib/admin-api';
+import { ConfigPanel } from '@/components/config-panel';
 
 type TabId =
   | 'overview'
@@ -72,6 +74,7 @@ type TabId =
   | 'bots'
   | 'voice'
   | 'health'
+  | 'config'
   | 'audit';
 
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -83,6 +86,7 @@ const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ c
   { id: 'bots', label: 'Bots & Apps', icon: Bot },
   { id: 'voice', label: 'Live Voice', icon: Volume2 },
   { id: 'health', label: 'System Health', icon: Server },
+  { id: 'config', label: 'Platform Config', icon: SlidersHorizontal },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
 ];
 
@@ -1267,6 +1271,9 @@ export function AdminApp() {
               </div>
             </div>
           )}
+
+          {/* PLATFORM CONFIG */}
+          {tab === 'config' && <ConfigPanel notify={notify} />}
 
           {/* AUDIT LOGS */}
           {tab === 'audit' && (
