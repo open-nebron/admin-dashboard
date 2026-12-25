@@ -102,11 +102,9 @@ function ServiceCard({ m }: { m: MonitorStatus }) {
         {beats.map((b, i) => {
           const pct = b.status === 'down' ? 100 : Math.max(12, Math.round(((b.ping || 1) / maxPing) * 100));
           const color =
-            b.status === 'down'
+            b.status === 'down' || b.ping > 1000
               ? 'bg-rose-500 hover:bg-rose-400'
-              : b.ping > 250
-              ? 'bg-rose-400 hover:bg-rose-300'
-              : b.ping > 80
+              : b.ping >= 500
               ? 'bg-amber-400 hover:bg-amber-300'
               : 'bg-emerald-400 hover:bg-emerald-300';
           return (
@@ -126,9 +124,9 @@ function ServiceCard({ m }: { m: MonitorStatus }) {
       <div className="flex items-center justify-between text-[10px] text-zinc-600 font-mono">
         <span>{beats[0] ? formatBeatTime(beats[0].time) : 'Older'}</span>
         <span className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />&lt;80ms</span>
-          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" />80–250ms</span>
-          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-rose-400" />&gt;250ms</span>
+          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />&lt;500ms</span>
+          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" />500–1000ms</span>
+          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" />&gt;1s</span>
         </span>
         <span>{beats[beats.length - 1] ? formatBeatTime(beats[beats.length - 1].time) : 'Now'}</span>
       </div>

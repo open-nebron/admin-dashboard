@@ -1205,11 +1205,9 @@ export function AdminApp() {
                         {hist.map((pt, idx) => {
                           const heightPct = Math.max(10, Math.round((pt.ms / maxMs) * 100));
                           const barColor =
-                            pt.status === 'down'
+                            pt.status === 'down' || pt.ms > 1000
                               ? 'bg-rose-500'
-                              : pt.ms > 250
-                              ? 'bg-rose-400'
-                              : pt.ms > 80
+                              : pt.ms >= 500
                               ? 'bg-amber-400'
                               : 'bg-emerald-400';
                           return (
