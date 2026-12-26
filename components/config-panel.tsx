@@ -32,7 +32,107 @@ interface SectionDef {
   fields: FieldDef[];
 }
 
+const desktopOverrideFields = (osLabel: string, primaryLabel: string, primaryPlaceholder: string, altLabel?: string, altPlaceholder?: string, rpmLabel?: string): FieldDef[] => {
+  const fields: FieldDef[] = [
+    { key: 'enabled', label: `${osLabel} updates enabled`, description: `Disable to pause all update prompts specifically on ${osLabel}.`, type: 'boolean', live: true },
+    { key: 'overrideGlobal', label: `Use custom ${osLabel} policy`, description: `When ON, ${osLabel} ignores global Desktop mode/version/notes and uses the fields below.`, type: 'boolean', live: true },
+    {
+      key: 'mode',
+      label: `${osLabel} update mode`,
+      description: 'Only used when "Use custom policy" is ON.',
+      type: 'select',
+      live: true,
+      options: [
+        { value: 'none', label: 'None (off)' },
+        { value: 'optional', label: 'Optional update' },
+        { value: 'force', label: 'Force update' },
+      ],
+    },
+    { key: 'latestVersion', label: `${osLabel} latest version`, description: 'Semver target for this OS when overriding global.', type: 'text', placeholder: '1.1.2', live: true },
+    { key: 'minSupportedVersion', label: `${osLabel} min supported version`, description: 'Any build below this version on this OS is ALWAYS force-updated.', type: 'text', placeholder: '1.0.0', live: true },
+    { key: 'downloadUrl', label: primaryLabel, description: `Primary installer URL for ${osLabel} (also shown on nebron.live/downloads).`, type: 'text', placeholder: primaryPlaceholder, live: true },
+  ];
+  if (altLabel) {
+    fields.push({ key: 'altDownloadUrl', label: altLabel, description: `Secondary installer format for ${osLabel}.`, type: 'text', placeholder: altPlaceholder || '', live: true });
+  }
+  if (rpmLabel) {
+    fields.push({ key: 'rpmDownloadUrl', label: rpmLabel, description: 'Optional Fedora/RHEL RPM package URL.', type: 'text', placeholder: 'https://github.com/.../Nebron-1.1.2-1.x86_64.rpm', live: true });
+  }
+  fields.push(
+    { key: 'title', label: `${osLabel} prompt title`, description: 'Custom modal title when overriding global.', type: 'text', placeholder: `Nebron for ${osLabel} update`, live: true },
+    { key: 'message', label: `${osLabel} prompt message`, description: 'Custom summary message when overriding global.', type: 'text', placeholder: 'A new update is ready.', live: true },
+    { key: 'releaseNotes', label: `${osLabel} release notes (one per line)`, description: 'Leave empty to fall back to global release notes.', type: 'textarea', placeholder: 'OS-specific bug fixes\nPerformance improvements', live: true },
+    { key: 'allowSkipVersion', label: `Allow "Skip this version" on ${osLabel}`, description: 'Only applies in optional mode when overriding global.', type: 'boolean', live: true },
+  );
+  return fields;
+};
+
 const SECTIONS: SectionDef[] = [
+  {
+    id: 'desktopUpdate',
+    title: 'Desktop Updates (Global)',
+    description: 'Default optional/force update rules for Windows, Linux, and macOS desktop apps.',
+    fields: [
+      { key: 'enabled', label: 'Desktop update checks enabled', description: 'Master kill-switch for all desktop update prompts.', type: 'boolean', live: true },
+      {
+        key: 'mode',
+        label: 'Global desktop update mode',
+        description: 'Applies to every OS that does not have "Use custom policy" enabled.',
+        type: 'select',
+        live: true,
+        options: [
+          { value: 'none', label: 'None (off)' },
+          { value: 'optional', label: 'Optional update' },
+          { value: 'force', label: 'Force update' },
+        ],
+      },
+      { key: 'latestVersion', label: 'Latest desktop version', description: 'Semver string, e.g. 1.1.2. Builds below this are prompted.', type: 'text', placeholder: '1.1.2', live: true },
+      { key: 'minSupportedVersion', label: 'Min supported version', description: 'Any desktop build below this is ALWAYS force-updated.', type: 'text', placeholder: '1.0.0', live: true },
+      { key: 'releasesUrl', label: 'All Releases URL', description: 'Fallback GitHub Releases page link.', type: 'text', placeholder: 'https://github.com/open-nebron/desktop-app/releases', live: true },
+      { key: 'title', label: 'Prompt title', description: 'Heading displayed in the desktop update modal.', type: 'text', placeholder: 'Desktop update available', live: true },
+      { key: 'message', label: 'Prompt message', description: 'Short summary shown below the title.', type: 'text', placeholder: 'A new desktop version is ready.', live: true },
+      { key: 'releaseNotes', label: 'Release notes (one per line)', description: 'Shown as bullet points in desktop modals and on /downloads.', type: 'textarea', placeholder: 'Smoother Linux scrolling\nFaster startup', live: true },
+      { key: 'forceButtonText', label: 'Update button label', description: 'Primary action button text.', type: 'text', placeholder: 'Update now', live: true },
+      { key: 'dismissButtonText', label: 'Dismiss button label', description: 'Secondary button text (optional mode only).', type: 'text', placeholder: 'Later', live: true },
+      { key: 'allowSkipVersion', label: 'Allow "Skip this version"', description: 'Lets users hide optional prompts until a newer version ships.', type: 'boolean', live: true },
+      { key: 'checkIntervalMinutes', label: 'Check interval', description: 'How often running desktop apps poll for updates.', type: 'number', unit: 'min', min: 1, max: 1440, live: true },
+    ],
+  },
+  {
+    id: 'desktopWindows',
+    title: 'Desktop · Windows',
+    description: 'Windows-specific update rules and installer URLs (.exe / .msi).',
+    fields: desktopOverrideFields(
+      'Windows',
+      'Setup (.exe) URL',
+      'https://github.com/open-nebron/desktop-app/releases/download/v1.1.2/Nebron_1.1.2_x64-setup.exe',
+      'Installer (.msi) URL',
+      'https://github.com/open-nebron/desktop-app/releases/download/v1.1.2/Nebron_1.1.2_x64_en-US.msi'
+    ),
+  },
+  {
+    id: 'desktopLinux',
+    title: 'Desktop · Linux',
+    description: 'Linux-specific update rules and package URLs (.deb / .AppImage / .rpm).',
+    fields: desktopOverrideFields(
+      'Linux',
+      'Debian / Ubuntu (.deb) URL',
+      'https://github.com/open-nebron/desktop-app/releases/download/v1.1.2/Nebron_1.1.2_amd64.deb',
+      'Universal (.AppImage) URL',
+      'https://github.com/open-nebron/desktop-app/releases/download/v1.1.2/Nebron_1.1.2_amd64.AppImage',
+      'Fedora / RHEL (.rpm) URL'
+    ),
+  },
+  {
+    id: 'desktopMacos',
+    title: 'Desktop · macOS',
+    description: 'macOS-specific update rules and Universal (.dmg) URL.',
+    fields: desktopOverrideFields(
+      'macOS',
+      'Universal (.dmg) URL',
+      'https://github.com/open-nebron/desktop-app/releases/download/v1.1.0/Nebron_1.1.0_universal.dmg'
+    ),
+  },
   {
     id: 'mobileUpdate',
     title: 'Mobile App Updates',
@@ -417,6 +517,59 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
           );
         })}
       </div>
+
+      {/* Live Effective Desktop Policy Matrix */}
+      {(activeSection === 'all' ||
+        activeSection === 'desktopUpdate' ||
+        activeSection === 'desktopWindows' ||
+        activeSection === 'desktopLinux' ||
+        activeSection === 'desktopMacos') && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {(
+            [
+              { key: 'desktopWindows' as const, label: 'Windows', ext: '.exe / .msi' },
+              { key: 'desktopLinux' as const, label: 'Linux', ext: '.deb / .AppImage / .rpm' },
+              { key: 'desktopMacos' as const, label: 'macOS', ext: '.dmg' },
+            ]
+          ).map(({ key, label, ext }) => {
+            const g = draft.desktopUpdate;
+            const o = draft[key];
+            const active = g.enabled && o.enabled;
+            const effMode = !active ? 'off' : o.overrideGlobal ? o.mode : g.mode;
+            const effLatest = o.overrideGlobal ? o.latestVersion : g.latestVersion;
+            const effMin = o.overrideGlobal ? o.minSupportedVersion : g.minSupportedVersion;
+            const badgeCls =
+              effMode === 'force'
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                : effMode === 'optional'
+                ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                : 'bg-zinc-800 text-zinc-400 border-zinc-700';
+
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveSection(key)}
+                className="text-left rounded-xl border border-zinc-800/80 bg-[#0c0c10] hover:border-zinc-700 p-3.5 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-white">{label}</span>
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-mono uppercase ${badgeCls}`}>
+                    {effMode}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                  <span>latest v{effLatest} · min v{effMin}</span>
+                  <span className="text-[10px] text-zinc-500">
+                    {o.overrideGlobal ? 'custom' : 'global'}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] text-zinc-500 truncate">{ext}</p>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Section Cards */}
       <div className="grid grid-cols-1 gap-4">

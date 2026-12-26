@@ -163,6 +163,38 @@ export interface PlatformConfig {
     dismissButtonText: string;
     allowSkipVersion: boolean;
   };
+  desktopUpdate: {
+    enabled: boolean;
+    mode: 'none' | 'optional' | 'force';
+    latestVersion: string;
+    minSupportedVersion: string;
+    releasesUrl: string;
+    title: string;
+    message: string;
+    releaseNotes: string;
+    forceButtonText: string;
+    dismissButtonText: string;
+    allowSkipVersion: boolean;
+    checkIntervalMinutes: number;
+  };
+  desktopWindows: DesktopPlatformOverride;
+  desktopLinux: DesktopPlatformOverride;
+  desktopMacos: DesktopPlatformOverride;
+}
+
+export interface DesktopPlatformOverride {
+  enabled: boolean;
+  overrideGlobal: boolean;
+  mode: 'none' | 'optional' | 'force';
+  latestVersion: string;
+  minSupportedVersion: string;
+  downloadUrl: string;
+  altDownloadUrl: string;
+  rpmDownloadUrl: string;
+  title: string;
+  message: string;
+  releaseNotes: string;
+  allowSkipVersion: boolean;
 }
 
 export interface PlatformConfigResponse {
