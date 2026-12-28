@@ -550,6 +550,14 @@ export const adminApi = {
       method: 'POST',
     }),
 
+  getReelsMl: (days: 7 | 14 | 30 = 14) =>
+    apiFetch<ReelsMlResponse>(`/admin/reels-ml?days=${days}`),
+  backfillReelsEmbeddings: () =>
+    apiFetch<{ ok: boolean; computed: number; skipped: number }>(
+      '/admin/reels-ml/backfill-embeddings',
+      { method: 'POST' }
+    ),
+
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
     const token = getStoredToken();
     const res = await fetch(`${ADMIN_API_URL}/admin/export/${resource}`, {
@@ -566,3 +574,65 @@ export const adminApi = {
     URL.revokeObjectURL(url);
   },
 };
+
+export interface ReelsMlResponse {
+  days: number;
+  model: {
+    version: string;
+    isLearned: boolean;
+    embeddingProvider: string;
+    embeddingModel: string;
+    accuracyPct: number | null;
+    trainedSamples: number | null;
+    readyForTraining: boolean;
+    minSamplesForTraining: number;
+  };
+  summary: {
+    totalReels: number;
+    embeddedReels: number;
+    unembeddedReels: number;
+    embeddingCoveragePct: number;
+    watchEventsInRange: number;
+    allTimeImpressions: number;
+    avgWatchSec: number;
+    avgCompletionPct: number;
+    completionRatePct: number;
+    rewatchRatePct: number;
+    fastSkipRatePct: number;
+    notInterestedCount: number;
+    totalInteractions: number;
+    usersWithAffinity: number;
+    usersWithSimilarity: number;
+  };
+  weights: Array<{ signal: string; weight: number; isPenalty: boolean }>;
+  dailySeries: Array<{
+    date: string;
+    label: string;
+    impressions: number;
+    completions: number;
+    rewatches: number;
+    fastSkips: number;
+    avgWatchSec: number;
+    avgCompletionPct: number;
+  }>;
+  completionHistogram: Array<{ bucket: string; count: number }>;
+  interactionsBreakdown: Array<{ type: string; count: number }>;
+  embeddingBreakdown: Array<{ name: string; value: number }>;
+  reelsTable: Array<{
+    reelId: string;
+    caption: string;
+    authorId: string;
+    embedded: boolean;
+    embeddingProvider: string;
+    embeddingDim: number;
+    impressions: number;
+    completions: number;
+    rewatches: number;
+    fastSkips: number;
+    notInterested: number;
+    avgCompletionPct: number;
+    mlScore: number;
+    updatedAt: string | null;
+  }>;
+  checkedAt: string;
+}

@@ -5,6 +5,7 @@ import {
   Activity,
   Ban,
   Bot,
+  Brain,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -66,10 +67,12 @@ import {
 } from '@/lib/admin-api';
 import { ConfigPanel } from '@/components/config-panel';
 import { PlansPanel } from '@/components/plans-panel';
+import { ReelsMlPanel } from '@/components/reels-ml-panel';
 
 type TabId =
   | 'overview'
   | 'analytics'
+  | 'reels_ml'
   | 'users'
   | 'spaces'
   | 'moderation'
@@ -83,6 +86,7 @@ type TabId =
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: TrendingUp },
+  { id: 'reels_ml', label: 'Reels ML', icon: Brain },
   { id: 'users', label: 'Users', icon: Users },
   { id: 'spaces', label: 'Spaces', icon: Layers },
   { id: 'moderation', label: 'Moderation', icon: FileText },
@@ -1277,6 +1281,8 @@ export function AdminApp() {
           )}
 
           {/* CRYSTEL PLANS */}
+          {tab === 'reels_ml' && <ReelsMlPanel notify={notify} />}
+
           {tab === 'plans' && <PlansPanel notify={notify} />}
 
           {/* PLATFORM CONFIG */}
