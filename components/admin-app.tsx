@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   Ban,
+  BarChart3,
   Bot,
   Brain,
   CheckCircle2,
@@ -83,11 +84,13 @@ import { AcquisitionPanel } from '@/components/acquisition-panel';
 import { ReportsPanel } from '@/components/reports-panel';
 import { AnnouncementsPanel } from '@/components/announcements-panel';
 import { OpsPanel } from '@/components/ops-panel';
+import { InsightsPanel } from '@/components/insights-panel';
 
 type TabId =
   | 'overview'
   | 'analytics'
   | 'acquisition'
+  | 'insights'
   | 'reels_ml'
   | 'users'
   | 'spaces'
@@ -106,6 +109,7 @@ const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ c
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: TrendingUp },
   { id: 'acquisition', label: 'Acquisition', icon: Target },
+  { id: 'insights', label: 'Chat & Devices', icon: BarChart3 },
   { id: 'reels_ml', label: 'Reels ML', icon: Brain },
   { id: 'users', label: 'Users', icon: Users },
   { id: 'spaces', label: 'Spaces', icon: Layers },
@@ -1696,6 +1700,11 @@ export function AdminApp() {
           {/* ACQUISITION & FUNNEL */}
           {tab === 'acquisition' && (
             <AcquisitionPanel onOpenSpace={(id) => setInspectedSpaceId(id)} notify={notify} />
+          )}
+
+          {/* CHAT GRAPH, DEVICE/OS SHARE % & USER LAST ACTIVE */}
+          {tab === 'insights' && (
+            <InsightsPanel onOpenUser={(id) => setInspectedUserId(id)} notify={notify} />
           )}
 
           {/* REPORTS & SAFETY QUEUE */}

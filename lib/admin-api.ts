@@ -696,6 +696,8 @@ export const adminApi = {
     if (params.limit) qs.set('limit', String(params.limit));
     return apiFetch<{ logs: AuditLogItem[] }>(`/admin/audit-logs/search?${qs}`);
   },
+  getInsights: (days: 7 | 14 | 30 | 90 = 30) =>
+    apiFetch<InsightsResponse>(`/admin/insights?days=${days}`),
 
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
     const token = getStoredToken();
@@ -1046,4 +1048,100 @@ export interface RbacResponse {
     isEnvOwner: boolean;
   }>;
   roles: Array<{ id: AdminRole; label: string; description: string }>;
+}
+
+export type PlatformCategoryId = 'desktop_app' | 'desktop_web' | 'mobile_app' | 'mobile_web' | 'api_other';
+
+export interface PlatformCategoryRow {
+  id: PlatformCategoryId;
+  label: string;
+  count: number;
+  pct: number;
+  children: Array<{
+    os: string;
+    count: number;
+    pctOfTotal: number;
+    pctOfCategory: number;
+  }>;
+}
+
+export interface PlatformShareBucket {
+  total: number;
+  categories: PlatformCategoryRow[];
+}
+
+export interface InsightUserRow {
+  userId: string;
+  username: string;
+  name: string | null;
+  avatarUrl: string | null;
+  verified: boolean;
+  isBanned: boolean;
+  lastActiveAt: string | null;
+  status: 'online' | 'active_1h' | 'active_24h' | 'active_7d' | 'dormant' | 'never';
+  primaryCategory: PlatformCategoryId | null;
+  primaryCategoryLabel: string | null;
+  primaryOs: string | null;
+  primaryBrowser: string | null;
+  appVersion: string | null;
+  sessionCount: number;
+  deviceCategories: PlatformCategoryId[];
+  createdAt: string | null;
+}
+
+export interface InsightsResponse {
+  days: number;
+  chat: {
+    series: Array<{
+      date: string;
+      label: string;
+      messagesSent: number;
+      conversationsActive: number;
+      callsMade: number;
+      callMinutes: number;
+      dau: number;
+      wau: number;
+      mau: number;
+      stickinessPct: number;
+      msgsPerDau: number;
+    }>;
+    summary: {
+      totalMessages: number;
+      todayMessages: number;
+      avgDailyMessages: number;
+      peakDay: { date: string; messages: number } | null;
+      totalCalls: number;
+      totalCallMinutes: number;
+      avgStickinessPct: number;
+      latestDau: number;
+      latestWau: number;
+      latestMau: number;
+    };
+  };
+  platformShare: {
+    primaryUsers: PlatformShareBucket;
+    reachUsers: PlatformShareBucket;
+    sessions: PlatformShareBucket;
+  };
+  browsers: Array<{ name: string; count: number; pct: number }>;
+  desktopVersions: Array<{ version: string; users: number; pct: number }>;
+  multiDevice: {
+    singleDeviceUsers: number;
+    multiDeviceUsers: number;
+    multiDevicePct: number;
+    distribution: Array<{ devices: number; users: number }>;
+  };
+  activityHeatmap: number[][];
+  peakHours: Array<{ hour: number; label: string; count: number }>;
+  presence: {
+    online5m: number;
+    active1h: number;
+    active24h: number;
+    active7d: number;
+    dormant: number;
+    neverSeen: number;
+    totalUsers: number;
+  };
+  users: InsightUserRow[];
+  checkedAt: string;
 }
