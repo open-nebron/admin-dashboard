@@ -796,11 +796,54 @@ export function AdminApp() {
                 </button>
               </div>
 
+              {((usersData as any).acquisitionSummary?.byPlatform?.length > 0 ||
+                (usersData as any).acquisitionSummary?.bySpace?.length > 0) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+                      Signups by Platform
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {((usersData as any).acquisitionSummary?.byPlatform || []).map((item: { platform: string; count: number }) => (
+                        <span
+                          key={item.platform}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1 text-[11px] text-zinc-200"
+                        >
+                          <span className="capitalize">{item.platform.replace(/_/g, ' ')}</span>
+                          <span className="font-mono text-indigo-400">{item.count}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+                      Signups by Space Invite
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {((usersData as any).acquisitionSummary?.bySpace || []).length > 0 ? (
+                        ((usersData as any).acquisitionSummary?.bySpace || []).map((item: { spaceId: string; spaceName: string; count: number }) => (
+                          <span
+                            key={item.spaceId}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-200"
+                          >
+                            <span className="truncate max-w-[160px]">{item.spaceName}</span>
+                            <span className="font-mono text-emerald-400">{item.count}</span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[11px] text-zinc-500">No space-invite signups recorded yet</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-left text-zinc-500 border-b border-zinc-800">
                       <th className="p-3">User</th>
+                      <th className="p-3">Source / Space</th>
                       <th className="p-3">Followers</th>
                       <th className="p-3">Flags</th>
                       <th className="p-3">Joined</th>
@@ -820,6 +863,26 @@ export function AdminApp() {
                               </p>
                               <p className="text-[11px] text-zinc-500">@{u.username}</p>
                             </div>
+                          </div>
+                        </td>
+                        <td className="p-3">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[11px] text-zinc-200 capitalize">
+                              {((u as any).signupPlatform || 'unknown').replace(/_/g, ' ')}
+                            </span>
+                            {(u as any).signupSpaceName || (u as any).signupSpaceId ? (
+                              <span className="text-[10px] text-emerald-400 truncate max-w-[160px]">
+                                Space: {(u as any).signupSpaceName || (u as any).signupSpaceId}
+                              </span>
+                            ) : (u as any).signupInviteCode ? (
+                              <span className="text-[10px] text-indigo-300 font-mono">
+                                Invite: {(u as any).signupInviteCode}
+                              </span>
+                            ) : (u as any).signupReferrer ? (
+                              <span className="text-[10px] text-zinc-500 truncate max-w-[160px]">
+                                {(u as any).signupReferrer}
+                              </span>
+                            ) : null}
                           </div>
                         </td>
                         <td className="p-3 text-zinc-300">{u.followerCount}</td>
