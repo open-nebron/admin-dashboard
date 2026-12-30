@@ -63,7 +63,7 @@ export function AcquisitionPanel({
           <h3 className="text-sm font-semibold text-white">Acquisition, Attribution & Retention</h3>
           <p className="text-[11px] text-zinc-500">Live MongoDB signup sources, invite performance & cohort retention</p>
         </div>
-        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#101013] p-1 gap-1">
           {([7, 30, 90] as const).map((d) => (
             <button
               key={d}
@@ -81,7 +81,7 @@ export function AcquisitionPanel({
 
       {/* KPIs + Retention */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Signups ({days}d)</span>
             <Users className="h-3.5 w-3.5 text-indigo-400" />
@@ -89,7 +89,7 @@ export function AcquisitionPanel({
           <p className="text-2xl font-bold text-white mt-2">{data.signupsInRange}</p>
           <p className="text-[10px] text-zinc-500">{data.totalUsers} total users</p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Space Invite Share</span>
             <Layers className="h-3.5 w-3.5 text-emerald-400" />
@@ -97,17 +97,17 @@ export function AcquisitionPanel({
           <p className="text-2xl font-bold text-emerald-400 mt-2">{inviteShare}%</p>
           <p className="text-[10px] text-zinc-500">{data.spaceInviteSignupsInRange} via space link</p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <p className="text-[11px] text-zinc-400">D1 Retention</p>
           <p className="text-2xl font-bold text-white mt-2">{data.retention.d1Pct}%</p>
           <p className="text-[10px] text-zinc-500">n={data.retention.d1Eligible} eligible</p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <p className="text-[11px] text-zinc-400">D7 Retention</p>
           <p className="text-2xl font-bold text-white mt-2">{data.retention.d7Pct}%</p>
           <p className="text-[10px] text-zinc-500">n={data.retention.d7Eligible} eligible</p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <p className="text-[11px] text-zinc-400">D30 Retention</p>
           <p className="text-2xl font-bold text-white mt-2">{data.retention.d30Pct}%</p>
           <p className="text-[10px] text-zinc-500">n={data.retention.d30Eligible} eligible</p>
@@ -115,7 +115,7 @@ export function AcquisitionPanel({
       </div>
 
       {/* Daily Trend */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5">
         <h4 className="text-xs font-semibold text-white mb-3 flex items-center gap-1.5">
           <TrendingUp className="h-3.5 w-3.5 text-indigo-400" /> Daily Signups vs Space-Invite Signups
         </h4>
@@ -135,7 +135,7 @@ export function AcquisitionPanel({
 
       {/* Platforms & Referrers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white">Signups by Platform</h4>
           {data.byPlatform.length === 0 ? (
             <p className="text-xs text-zinc-500">No platform attribution data yet.</p>
@@ -154,7 +154,7 @@ export function AcquisitionPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
             <Globe className="h-3.5 w-3.5 text-sky-400" /> Top Referrers
           </h4>
@@ -183,7 +183,7 @@ export function AcquisitionPanel({
 
       {/* Top Referring Spaces & Invites */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white">Top Referring Spaces (New Signups)</h4>
           {data.bySpace.length === 0 ? (
             <p className="text-xs text-zinc-500">No space-invite signups yet.</p>
@@ -206,7 +206,7 @@ export function AcquisitionPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white">Top Used Invite Codes</h4>
           {data.topInvites.length === 0 ? (
             <p className="text-xs text-zinc-500">No invite uses recorded yet.</p>

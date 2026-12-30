@@ -96,7 +96,7 @@ export function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-[#0c0c10] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-lg border border-zinc-800 bg-[#101013] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-zinc-800/80 px-4 py-3">
@@ -219,7 +219,7 @@ export function CommandPalette({
                     key={b.botId}
                     type="button"
                     onClick={() => {
-                      onSelectTab('bots');
+                      onSelectTab('/bots');
                       onClose();
                     }}
                     className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-900"
@@ -246,7 +246,7 @@ export function CommandPalette({
                     key={r.id}
                     type="button"
                     onClick={() => {
-                      onSelectTab('reports');
+                      onSelectTab('/reports');
                       onClose();
                     }}
                     className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-900"

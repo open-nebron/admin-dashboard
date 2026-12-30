@@ -75,7 +75,7 @@ export function AnnouncementsPanel({
 
   return (
     <div className="space-y-5">
-      <form onSubmit={submit} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+      <form onSubmit={submit} className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Megaphone className="h-4 w-4 text-indigo-400" />
           <h3 className="text-sm font-semibold text-white">Broadcast New Banner</h3>
@@ -180,15 +180,15 @@ export function AnnouncementsPanel({
             <Loader2 className="h-4 w-4 animate-spin" /> Loading banners…
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-[#0c0c10] p-8 text-center text-xs text-zinc-500">
+          <div className="rounded-lg border border-zinc-800 bg-[#101013] p-8 text-center text-xs text-zinc-500">
             No announcements published yet.
           </div>
         ) : (
           items.map((a) => (
             <div
               key={a.id}
-              className={`rounded-2xl border p-4 flex flex-wrap items-start justify-between gap-3 ${
-                a.active ? SEVERITY_STYLE[a.severity] : 'border-zinc-800 bg-[#0c0c10] text-zinc-400 opacity-75'
+              className={`rounded-lg border p-4 flex flex-wrap items-start justify-between gap-3 ${
+                a.active ? SEVERITY_STYLE[a.severity] : 'border-zinc-800 bg-[#101013] text-zinc-400 opacity-75'
               }`}
             >
               <div className="min-w-0 flex-1 space-y-1">

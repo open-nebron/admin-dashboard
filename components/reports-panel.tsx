@@ -62,7 +62,7 @@ export function ReportsPanel({
     <div className="space-y-5">
       {/* Status Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+        <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-[#101013] p-1 gap-1">
           {(['open', 'reviewing', 'resolved', 'dismissed', 'all'] as const).map((s) => (
             <button
               key={s}
@@ -88,13 +88,13 @@ export function ReportsPanel({
             <Loader2 className="h-4 w-4 animate-spin" /> Loading moderation queue…
           </div>
         ) : data && data.reports.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-[#0c0c10] p-10 text-center text-sm text-zinc-500">
+          <div className="rounded-lg border border-zinc-800 bg-[#101013] p-10 text-center text-sm text-zinc-500">
             <Flag className="h-6 w-6 mx-auto mb-2 text-zinc-600" />
             No {status === 'all' ? '' : status} reports in the queue.
           </div>
         ) : (
           data?.reports.map((r) => (
-            <div key={r.id} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 space-y-3">
+            <div key={r.id} className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export function ReportsPanel({
       </div>
 
       {/* Banned Hashtags Manager */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
         <div className="flex items-center gap-2">
           <Hash className="h-4 w-4 text-rose-400" />
           <h4 className="text-sm font-semibold text-white">Banned Hashtags</h4>

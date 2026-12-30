@@ -82,7 +82,7 @@ export function UserInspector({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
       <aside
-        className="w-full max-w-xl h-full overflow-y-auto border-l border-zinc-800 bg-[#09090d] p-5 space-y-5 shadow-2xl"
+        className="w-full max-w-xl h-full overflow-y-auto border-l border-zinc-800 bg-[#0b0b0e] p-5 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-4">
@@ -157,7 +157,7 @@ export function UserInspector({
                 ['Stories', data.stats.stories],
                 ['Spaces', data.stats.spaces],
               ].map(([label, val]) => (
-                <div key={String(label)} className="rounded-xl border border-zinc-800 bg-[#0c0c10] p-3 text-center">
+                <div key={String(label)} className="rounded-xl border border-zinc-800 bg-[#101013] p-3 text-center">
                   <p className="text-lg font-bold text-white">{val}</p>
                   <p className="text-[10px] text-zinc-500">{label}</p>
                 </div>
@@ -165,7 +165,7 @@ export function UserInspector({
             </div>
 
             {/* Quick actions */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2.5">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2.5">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Quick Actions</p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -253,7 +253,7 @@ export function UserInspector({
             </div>
 
             {/* Temporary Suspension */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2.5">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Clock className="h-3 w-3" /> Temporary Timeout / Suspension
               </div>
@@ -308,7 +308,7 @@ export function UserInspector({
             </div>
 
             {/* Attribution */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2 text-xs">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2 text-xs">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Signup Attribution</p>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -336,7 +336,7 @@ export function UserInspector({
 
             {/* Connected Accounts */}
             {u.connectedAccounts.length > 0 && (
-              <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+              <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
                 <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                   <Link2 className="h-3 w-3" /> Connected Social Accounts
                 </p>
@@ -355,7 +355,7 @@ export function UserInspector({
             )}
 
             {/* Spaces */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Layers className="h-3 w-3" /> Spaces ({data.spaces.length})
               </p>
@@ -379,7 +379,7 @@ export function UserInspector({
             </div>
 
             {/* Active Sessions */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Smartphone className="h-3 w-3" /> Active Sessions ({data.sessions.length})
               </p>
@@ -400,7 +400,7 @@ export function UserInspector({
             </div>
 
             {/* Internal Admin Notes */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2.5">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2.5">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <MessageSquarePlus className="h-3 w-3" /> Internal Admin Notes
               </p>

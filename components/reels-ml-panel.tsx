@@ -80,7 +80,7 @@ export function ReelsMlPanel({ notify }: { notify: (msg: string, tone?: 'ok' | '
 
   if (!data) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
         Unable to load Reels ML data.{' '}
         <button onClick={load} className="text-sky-400 underline ml-1">
           Retry
@@ -144,7 +144,7 @@ export function ReelsMlPanel({ notify }: { notify: (msg: string, tone?: 'ok' | '
       </div>
 
       {/* Training readiness banner */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-semibold text-zinc-200">
@@ -309,7 +309,7 @@ export function ReelsMlPanel({ notify }: { notify: (msg: string, tone?: 'ok' | '
       </div>
 
       {/* Per-Reel ML Score Table */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+      <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-white">Per-Reel ML Scores & Telemetry</h3>
@@ -387,7 +387,7 @@ function Kpi({
   color: string;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+    <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <div className="flex items-center justify-between text-[11px] text-zinc-400">
         <span>{label}</span>
         <Icon className={`h-4 w-4 ${color}`} />
@@ -408,7 +408,7 @@ function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+    <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-5">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-white">{title}</h3>
         <p className="text-xs text-zinc-400 mt-0.5">{subtitle}</p>

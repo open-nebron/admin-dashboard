@@ -183,10 +183,10 @@ export function InsightsPanel({
         <div>
           <h3 className="text-sm font-semibold text-white">Chat Activity, Device Share & Live Presence</h3>
           <p className="text-[11px] text-zinc-500">
-            Real-time telemetry from `platform_daily_stats`, Redis & `auth.sessions.lastActiveAt`
+            Real-time telemetry from daily stats, Redis counters & active sessions
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#101013] p-1 gap-1">
           {([7, 14, 30, 90] as const).map((d) => (
             <button
               key={d}
@@ -204,7 +204,7 @@ export function InsightsPanel({
 
       {/* Top KPI Row */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Msgs Today</span>
             <MessageSquare className="h-3.5 w-3.5 text-indigo-400" />
@@ -212,7 +212,7 @@ export function InsightsPanel({
           <p className="text-2xl font-bold text-white mt-1.5">{data.chat.summary.todayMessages.toLocaleString()}</p>
           <p className="text-[10px] text-zinc-500">avg {data.chat.summary.avgDailyMessages}/day</p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Total ({days}d)</span>
             <Activity className="h-3.5 w-3.5 text-sky-400" />
@@ -222,7 +222,7 @@ export function InsightsPanel({
             {data.chat.summary.peakDay ? `peak ${data.chat.summary.peakDay.messages} (${data.chat.summary.peakDay.date.slice(5)})` : '—'}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Stickiness</span>
             <Users className="h-3.5 w-3.5 text-emerald-400" />
@@ -232,7 +232,7 @@ export function InsightsPanel({
             DAU {data.chat.summary.latestDau} / MAU {data.chat.summary.latestMau}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Online (5m)</span>
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -242,7 +242,7 @@ export function InsightsPanel({
             {data.presence.online5m + data.presence.active1h} active &lt;1h
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Multi-Device</span>
             <Laptop className="h-3.5 w-3.5 text-amber-400" />
@@ -252,7 +252,7 @@ export function InsightsPanel({
             {data.multiDevice.multiDeviceUsers} cross-platform users
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
             <span>Call Time</span>
             <PhoneCall className="h-3.5 w-3.5 text-rose-400" />
@@ -263,7 +263,7 @@ export function InsightsPanel({
       </div>
 
       {/* Chat & Engagement Graph */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold text-white">Chat & Activity Graph</h4>
@@ -333,7 +333,7 @@ export function InsightsPanel({
       </div>
 
       {/* Platform & OS Share Percentage */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold text-white">Platform & OS Share Percentage</h4>
@@ -463,7 +463,7 @@ export function InsightsPanel({
 
       {/* Browsers + Desktop App Versions + Multi-Device Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white">Browser & Runtime Share (Sessions)</h4>
           <div className="space-y-2">
             {data.browsers.map((b) => (
@@ -482,7 +482,7 @@ export function InsightsPanel({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white">Desktop App Version Adoption</h4>
           {data.desktopVersions.length === 0 ? (
             <p className="text-xs text-zinc-500">No versioned desktop app sessions yet.</p>
@@ -512,7 +512,7 @@ export function InsightsPanel({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
           <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-emerald-400" /> Peak Active Hours (UTC)
           </h4>
@@ -545,7 +545,7 @@ export function InsightsPanel({
       </div>
 
       {/* 7x24 Activity Heatmap */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3 overflow-x-auto">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3 overflow-x-auto">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-xs font-semibold text-white">7×24 Session Activity Heatmap (UTC · last {days}d)</h4>
           <span className="text-[10px] text-zinc-500 font-mono">max {heatMax} sessions / cell</span>
@@ -586,7 +586,7 @@ export function InsightsPanel({
       </div>
 
       {/* User Last Active & Devices Directory */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h4 className="text-sm font-semibold text-white">User Last Active & Device Footprint</h4>

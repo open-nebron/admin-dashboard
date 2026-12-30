@@ -75,7 +75,7 @@ export function OpsPanel({
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+      <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-[#101013] p-1 gap-1">
         {([
           ['observability', 'Observability & Logs', Activity],
           ['bots', 'Bot Abuse & Tokens', Bot],
@@ -106,24 +106,24 @@ export function OpsPanel({
       {sub === 'observability' && obs && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
               <p className="text-[11px] text-zinc-400">Admin API Uptime</p>
               <p className="text-xl font-bold text-emerald-400 mt-1">
                 {Math.floor(obs.runtime.uptimeSec / 3600)}h {Math.floor((obs.runtime.uptimeSec % 3600) / 60)}m
               </p>
               <p className="text-[10px] text-zinc-500 font-mono">{obs.runtime.nodeVersion}</p>
             </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
               <p className="text-[11px] text-zinc-400">RAM (RSS / Heap)</p>
               <p className="text-xl font-bold text-white mt-1">{obs.runtime.rssMb} MB</p>
               <p className="text-[10px] text-zinc-500 font-mono">heap {obs.runtime.heapUsedMb} MB</p>
             </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
               <p className="text-[11px] text-zinc-400">Redis Memory</p>
               <p className="text-xl font-bold text-white mt-1">{obs.redis.usedMemory || '—'}</p>
               <p className="text-[10px] text-zinc-500 font-mono">peak {obs.redis.peakMemory || '—'}</p>
             </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
               <p className="text-[11px] text-zinc-400">Redis Ops / Clients</p>
               <p className="text-xl font-bold text-indigo-400 mt-1">{obs.redis.opsPerSec || '0'}/s</p>
               <p className="text-[10px] text-zinc-500 font-mono">{obs.redis.connectedClients || '0'} clients</p>
@@ -131,7 +131,7 @@ export function OpsPanel({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
               <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
                 <Database className="h-3.5 w-3.5 text-indigo-400" /> MongoDB Database Stats
               </h4>
@@ -161,7 +161,7 @@ export function OpsPanel({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
               <h4 className="text-xs font-semibold text-white">Live Service Latencies</h4>
               <div className="grid grid-cols-2 gap-2">
                 {obs.latencies.map((l) => (
@@ -187,7 +187,7 @@ export function OpsPanel({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
             <h4 className="text-xs font-semibold text-white">Recent Bot Error Logs</h4>
             {obs.recentErrors.length === 0 ? (
               <p className="text-xs text-zinc-500">No recent errors logged.</p>
@@ -212,7 +212,7 @@ export function OpsPanel({
 
       {/* BOT ABUSE */}
       {sub === 'bots' && (
-        <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-x-auto">
+        <div className="rounded-lg border border-zinc-800/80 bg-[#101013] overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-zinc-500 border-b border-zinc-800">
@@ -272,7 +272,7 @@ export function OpsPanel({
       {/* FEATURE FLAGS & OS RELEASES */}
       {sub === 'flags' && cfg && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
             <h4 className="text-xs font-semibold text-white">Live Platform Kill-Switches & Feature Flags</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {([
@@ -300,7 +300,7 @@ export function OpsPanel({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
             <h4 className="text-xs font-semibold text-white">Per-OS Update Control Matrix</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -366,7 +366,7 @@ export function OpsPanel({
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             {rbac.roles.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 space-y-1">
+              <div key={r.id} className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4 space-y-1">
                 <p className="text-xs font-semibold text-white">{r.label}</p>
                 <p className="font-mono text-[10px] text-indigo-400">{r.id}</p>
                 <p className="text-[11px] text-zinc-400 pt-1">{r.description}</p>
@@ -374,7 +374,7 @@ export function OpsPanel({
             ))}
           </div>
 
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-x-auto">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-zinc-500 border-b border-zinc-800">

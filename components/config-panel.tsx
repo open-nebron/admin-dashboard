@@ -417,7 +417,7 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
   return (
     <div className="space-y-5">
       {/* Top Action Bar */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
+      <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-semibold text-white">Runtime Platform Config</h3>
@@ -493,7 +493,7 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
             activeSection === 'all'
               ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
-              : 'bg-[#0c0c10] text-zinc-400 border-zinc-800 hover:text-white'
+              : 'bg-[#101013] text-zinc-400 border-zinc-800 hover:text-white'
           }`}
         >
           All ({SECTIONS.length})
@@ -508,7 +508,7 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors inline-flex items-center gap-1.5 ${
                 activeSection === s.id
                   ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
-                  : 'bg-[#0c0c10] text-zinc-400 border-zinc-800 hover:text-white'
+                  : 'bg-[#101013] text-zinc-400 border-zinc-800 hover:text-white'
               }`}
             >
               {s.title}
@@ -550,7 +550,7 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
                 key={key}
                 type="button"
                 onClick={() => setActiveSection(key)}
-                className="text-left rounded-xl border border-zinc-800/80 bg-[#0c0c10] hover:border-zinc-700 p-3.5 transition-colors"
+                className="text-left rounded-xl border border-zinc-800/80 bg-[#101013] hover:border-zinc-700 p-3.5 transition-colors"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-white">{label}</span>
@@ -581,7 +581,7 @@ export function ConfigPanel({ notify }: { notify: (text: string, tone?: 'ok' | '
           return (
             <section
               key={sec.id}
-              className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-hidden"
+              className="rounded-lg border border-zinc-800/80 bg-[#101013] overflow-hidden"
             >
               <div className="px-5 py-3.5 border-b border-zinc-800/70 flex items-center justify-between gap-3">
                 <div>

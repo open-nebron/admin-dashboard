@@ -57,7 +57,7 @@ function PlanPreviewCard({ plan, billing }: { plan: PremiumPlan; billing: 'month
 
   return (
     <div
-      className="rounded-2xl border bg-[#0c0c10] p-5 space-y-4 transition-all"
+      className="rounded-lg border bg-[#101013] p-5 space-y-4 transition-all"
       style={{
         borderColor: plan.highlighted ? `${plan.badgeColor}80` : '#27272a',
         boxShadow: plan.highlighted ? `0 0 0 1px ${plan.badgeColor}30` : undefined,
@@ -291,19 +291,19 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
       {/* KPIs */}
       {data && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
             <p className="text-[11px] text-zinc-500">Crystel Subscribers</p>
             <p className="text-2xl font-bold text-purple-400 mt-1">{data.stats.crystelCount}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
             <p className="text-[11px] text-zinc-500">Crystel Lite Subscribers</p>
             <p className="text-2xl font-bold text-sky-400 mt-1">{data.stats.crystelLiteCount}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
             <p className="text-[11px] text-zinc-500">Est. MRR (INR)</p>
             <p className="text-2xl font-bold text-emerald-400 mt-1 font-mono">₹{data.stats.mrrInr}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-4">
             <p className="text-[11px] text-zinc-500">Est. MRR (USD)</p>
             <p className="text-2xl font-bold text-white mt-1 font-mono">${data.stats.mrrUsd}</p>
           </div>
@@ -312,7 +312,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
 
       {/* Sub-view Switcher */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#0c0c10] p-1 gap-1">
+        <div className="inline-flex rounded-xl border border-zinc-800 bg-[#101013] p-1 gap-1">
           <button
             type="button"
             onClick={() => setView('editor')}
@@ -335,7 +335,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
 
         {view === 'editor' && (
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-zinc-800 bg-[#0c0c10] p-0.5 text-[11px]">
+            <div className="inline-flex rounded-lg border border-zinc-800 bg-[#101013] p-0.5 text-[11px]">
               {(['monthly', 'yearly'] as const).map((b) => (
                 <button
                   key={b}
@@ -384,7 +384,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
                   className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     selectedId === p.id
                       ? 'bg-zinc-900 text-white border-zinc-600'
-                      : 'bg-[#0c0c10] text-zinc-400 border-zinc-800 hover:text-white'
+                      : 'bg-[#101013] text-zinc-400 border-zinc-800 hover:text-white'
                   }`}
                 >
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.badgeColor }} />
@@ -394,7 +394,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
             </div>
 
             {/* Identity & Pricing */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
               <h4 className="text-sm font-semibold text-white">Identity &amp; Pricing</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
@@ -522,7 +522,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
             </div>
 
             {/* Numeric Limits & Voice */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
               <h4 className="text-sm font-semibold text-white">Plan Limits &amp; Streaming</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 {LIMIT_NUM_FIELDS.map((f) => (
@@ -569,7 +569,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
             </div>
 
             {/* Perk Toggles */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
               <h4 className="text-sm font-semibold text-white">Perks &amp; Cosmetic Unlocks</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {LIMIT_BOOL_FIELDS.map((f) => {
@@ -607,7 +607,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
             </div>
 
             {/* Bullet Features Editor */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-3">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-3">
               <h4 className="text-sm font-semibold text-white">Displayed Feature List</h4>
               <div className="space-y-2">
                 {draft.features.map((feat, idx) => (
@@ -677,7 +677,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
       {/* SUBSCRIBERS & GRANT VIEW */}
       {view === 'subscribers' && data && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-5 space-y-4">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-5 space-y-4">
             <div className="flex items-center gap-2">
               <UserPlus className="h-4 w-4 text-purple-400" />
               <h4 className="text-sm font-semibold text-white">Grant Crystel Plan to User</h4>
@@ -767,7 +767,7 @@ export function PlansPanel({ notify }: { notify: (text: string, tone?: 'ok' | 'e
             )}
           </div>
 
-          <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-x-auto">
+          <div className="rounded-lg border border-zinc-800/80 bg-[#101013] overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-zinc-500 border-b border-zinc-800">

@@ -698,6 +698,10 @@ export const adminApi = {
   },
   getInsights: (days: 7 | 14 | 30 | 90 = 30) =>
     apiFetch<InsightsResponse>(`/admin/insights?days=${days}`),
+  getSpacesAnalytics: (days: 7 | 14 | 30 | 90 = 30) =>
+    apiFetch<SpacesAnalyticsResponse>(`/admin/spaces/analytics?days=${days}`),
+  getSocialMediaStats: () =>
+    apiFetch<SocialMediaStatsResponse>('/admin/social-media-stats'),
 
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
     const token = getStoredToken();
@@ -916,7 +920,28 @@ export interface SpaceDetailResponse {
     roles: number;
     bans: number;
     signupsViaSpace: number;
+    voiceMinutes30d?: number;
+    messages30d?: number;
+    joins30d?: number;
+    leaves30d?: number;
+    reactions30d?: number;
   };
+  dailyStats?: Array<{
+    date: string;
+    label: string;
+    voiceMinutes: number;
+    messages: number;
+    activeMembers: number;
+    joins: number;
+    leaves: number;
+  }>;
+  recentAuditLogs?: Array<{
+    id: string;
+    action: string;
+    actorId: string | null;
+    targetId: string | null;
+    createdAt: string | null;
+  }>;
   invites: Array<{
     code: string;
     creatorId: string | null;
@@ -1144,4 +1169,126 @@ export interface InsightsResponse {
   };
   users: InsightUserRow[];
   checkedAt: string;
+}
+
+export interface SpacesAnalyticsResponse {
+  days: number;
+  totals: {
+    spaces: number;
+    voiceMinutes: number;
+    messages: number;
+    joins: number;
+    leaves: number;
+    reactions: number;
+    channels: number;
+    voiceChannels: number;
+    textChannels: number;
+    announcementChannels: number;
+    forumChannels: number;
+  };
+  dailySeries: Array<{
+    date: string;
+    label: string;
+    voiceMinutes: number;
+    messages: number;
+    joins: number;
+    leaves: number;
+    activeMembers: number;
+    reactions: number;
+  }>;
+  leaderboard: Array<{
+    spaceId: string;
+    name: string;
+    iconUrl: string | null;
+    verified: boolean;
+    visibility: string;
+    category: string | null;
+    memberCount: number;
+    voiceMinutes: number;
+    messagesTotal: number;
+    joins: number;
+    leaves: number;
+    netJoins: number;
+    reactions: number;
+    peakActiveMembers: number;
+  }>;
+  topChannels: Array<{
+    channelId: string;
+    channelName: string;
+    kind: string;
+    spaceId: string;
+    spaceName: string;
+    messages: number;
+    uniqueAuthorsMax: number;
+  }>;
+  recentAuditLogs: Array<{
+    id: string;
+    spaceId: string;
+    spaceName: string;
+    action: string;
+    actorId: string | null;
+    targetId: string | null;
+    createdAt: string | null;
+  }>;
+}
+
+export interface SocialMediaStatsResponse {
+  storage: {
+    totalFiles: number;
+    totalMb: number;
+    byType: Array<{ type: string; count: number; mb: number }>;
+    topUsers: Array<{
+      userId: string;
+      username: string;
+      name: string | null;
+      avatarUrl: string | null;
+      verified: boolean;
+      files: number;
+      mb: number;
+    }>;
+    recent: Array<{
+      id: string;
+      user: { userId: string; username: string; name: string | null; avatarUrl: string | null; verified: boolean };
+      mediaType: string;
+      mimeType: string;
+      mb: number;
+      url: string | null;
+      createdAt: string | null;
+    }>;
+  };
+  social: {
+    profileVisits: number;
+    follows: number;
+    unfollows: number;
+    netFollows: number;
+    totalShares: number;
+    sharesByType: Array<{ type: string; count: number }>;
+    topVisited: Array<{
+      userId: string;
+      username: string;
+      name: string | null;
+      avatarUrl: string | null;
+      verified: boolean;
+      visits: number;
+      uniqueVisitors: number;
+    }>;
+  };
+  stickerPacks: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    isPublic: boolean;
+    installCount: number;
+    usageCount: number;
+    shareCode: string | null;
+    coverUrl: string | null;
+    createdAt: string | null;
+  }>;
+  verificationRequests: Array<{
+    id: string;
+    userId: string;
+    status: string;
+    reason: string | null;
+    createdAt: string | null;
+  }>;
 }

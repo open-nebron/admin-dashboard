@@ -73,15 +73,15 @@ export function SpaceInspector({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
       <aside
-        className="w-full max-w-xl h-full overflow-y-auto border-l border-zinc-800 bg-[#09090d] p-5 space-y-5 shadow-2xl"
+        className="w-full max-w-xl h-full overflow-y-auto border-l border-zinc-800 bg-[#0b0b0e] p-5 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-4">
           <div className="flex items-center gap-3 min-w-0">
             {s?.iconUrl ? (
-              <img src={s.iconUrl} alt="" className="h-12 w-12 rounded-2xl object-cover border border-zinc-800 shrink-0" />
+              <img src={s.iconUrl} alt="" className="h-12 w-12 rounded-lg object-cover border border-zinc-800 shrink-0" />
             ) : (
-              <div className="h-12 w-12 rounded-2xl bg-zinc-800 flex items-center justify-center text-sm font-bold text-zinc-300 shrink-0">
+              <div className="h-12 w-12 rounded-lg bg-zinc-800 flex items-center justify-center text-sm font-bold text-zinc-300 shrink-0">
                 {(s?.name || '?').slice(0, 2).toUpperCase()}
               </div>
             )}
@@ -115,22 +115,45 @@ export function SpaceInspector({
         ) : s && data ? (
           <>
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {[
+                ['Voice (30d)', `${data.stats.voiceMinutes30d ?? 0}m`],
+                ['Msgs (30d)', data.stats.messages30d ?? 0],
                 ['Channels', data.stats.channels],
-                ['Voice', data.stats.voiceChannels],
+                ['Voice Ch', data.stats.voiceChannels],
                 ['Roles', data.stats.roles],
                 ['Bans', data.stats.bans],
               ].map(([label, val]) => (
-                <div key={String(label)} className="rounded-xl border border-zinc-800 bg-[#0c0c10] p-3 text-center">
-                  <p className="text-lg font-bold text-white">{val}</p>
+                <div key={String(label)} className="rounded-lg border border-zinc-800 bg-[#101013] p-2.5 text-center">
+                  <p className="text-sm font-semibold tabular-nums text-white">{val}</p>
                   <p className="text-[10px] text-zinc-500">{label}</p>
                 </div>
               ))}
             </div>
 
+            {data.dailyStats && data.dailyStats.length > 0 && (
+              <div className="rounded-xl border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                  <span>Recent Daily Activity</span>
+                  <span className="font-mono text-zinc-400">
+                    +{data.stats.joins30d ?? 0} / -{data.stats.leaves30d ?? 0} members
+                  </span>
+                </div>
+                <div className="space-y-1 max-h-36 overflow-y-auto text-[11px] tabular-nums">
+                  {[...data.dailyStats].reverse().slice(0, 7).map((d) => (
+                    <div key={d.date} className="flex items-center justify-between rounded-md bg-zinc-950/60 px-2.5 py-1">
+                      <span className="font-mono text-zinc-400">{d.date}</span>
+                      <span className="text-zinc-300">{d.messages} msgs</span>
+                      <span className="text-emerald-400">{d.voiceMinutes}m voice</span>
+                      <span className="text-zinc-500">{d.activeMembers} active</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Owner & Quick Actions */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-3">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Owner</p>
@@ -197,7 +220,7 @@ export function SpaceInspector({
             </div>
 
             {/* Invites */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Link2 className="h-3 w-3" /> Invite Links ({data.invites.length})
               </p>
@@ -243,7 +266,7 @@ export function SpaceInspector({
             </div>
 
             {/* Installed Bots */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Bot className="h-3 w-3" /> Installed Bots ({data.bots.length})
               </p>
@@ -265,7 +288,7 @@ export function SpaceInspector({
             </div>
 
             {/* Attributed Signups */}
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-2">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#101013] p-3.5 space-y-2">
               <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                 <Users className="h-3 w-3" /> Users Signed Up via This Space ({data.signups.length})
               </p>
