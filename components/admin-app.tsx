@@ -7,17 +7,20 @@ import {
   Bot,
   Brain,
   CheckCircle2,
+  Command,
   Download,
   ExternalLink,
   Eye,
   FileText,
   Film,
+  Flag,
   Gem,
   Heart,
   Layers,
   LayoutDashboard,
   Loader2,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquare,
   MicOff,
@@ -29,11 +32,14 @@ import {
   Shield,
   ShieldCheck,
   SlidersHorizontal,
+  Target,
   Trash2,
   TrendingUp,
+  UserX,
   Users,
   Volume2,
   VolumeX,
+  Wrench,
   X,
 } from 'lucide-react';
 import {
@@ -53,6 +59,7 @@ import {
 import {
   adminApi,
   WEB_URL,
+  type AdminRole,
   type AdminUser,
   type AnalyticsRange,
   type AnalyticsResponse,
@@ -68,17 +75,29 @@ import {
 import { ConfigPanel } from '@/components/config-panel';
 import { PlansPanel } from '@/components/plans-panel';
 import { ReelsMlPanel } from '@/components/reels-ml-panel';
+import { CommandPalette } from '@/components/command-palette';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { UserInspector } from '@/components/user-inspector';
+import { SpaceInspector } from '@/components/space-inspector';
+import { AcquisitionPanel } from '@/components/acquisition-panel';
+import { ReportsPanel } from '@/components/reports-panel';
+import { AnnouncementsPanel } from '@/components/announcements-panel';
+import { OpsPanel } from '@/components/ops-panel';
 
 type TabId =
   | 'overview'
   | 'analytics'
+  | 'acquisition'
   | 'reels_ml'
   | 'users'
   | 'spaces'
+  | 'reports'
   | 'moderation'
+  | 'announcements'
   | 'bots'
   | 'voice'
   | 'health'
+  | 'ops'
   | 'plans'
   | 'config'
   | 'audit';
@@ -86,13 +105,17 @@ type TabId =
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: TrendingUp },
+  { id: 'acquisition', label: 'Acquisition', icon: Target },
   { id: 'reels_ml', label: 'Reels ML', icon: Brain },
   { id: 'users', label: 'Users', icon: Users },
   { id: 'spaces', label: 'Spaces', icon: Layers },
+  { id: 'reports', label: 'Reports Queue', icon: Flag },
   { id: 'moderation', label: 'Moderation', icon: FileText },
+  { id: 'announcements', label: 'Announcements', icon: Megaphone },
   { id: 'bots', label: 'Bots & Apps', icon: Bot },
   { id: 'voice', label: 'Live Voice', icon: Volume2 },
   { id: 'health', label: 'System Health', icon: Server },
+  { id: 'ops', label: 'Ops & Security', icon: Wrench },
   { id: 'plans', label: 'Crystel Plans', icon: Gem },
   { id: 'config', label: 'Platform Config', icon: SlidersHorizontal },
   { id: 'audit', label: 'Audit Logs', icon: ScrollText },
@@ -207,6 +230,27 @@ export function AdminApp() {
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [busy, setBusy] = useState(false);
 
+  // Advanced console states
+  const [adminRole, setAdminRole] = useState<AdminRole>('super_admin');
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [autoRefreshSec, setAutoRefreshSec] = useState<0 | 10 | 30 | 60>(0);
+  const [inspectedUserId, setInspectedUserId] = useState<string | null>(null);
+  const [inspectedSpaceId, setInspectedSpaceId] = useState<string | null>(null);
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [selectedSpaceIds, setSelectedSpaceIds] = useState<string[]>([]);
+  const [selectedBotIds, setSelectedBotIds] = useState<string[]>([]);
+  const [auditQuery, setAuditQuery] = useState('');
+  const [auditTargetType, setAuditTargetType] = useState('all');
+  const [auditActor, setAuditActor] = useState('');
+  const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLogItem | null>(null);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    confirmWord?: string;
+    confirmLabel?: string;
+    run: () => Promise<void>;
+  } | null>(null);
+
   const notify = useCallback((text: string, tone: 'ok' | 'err' = 'ok') => {
     setToast({ text, tone });
     setTimeout(() => setToast(null), 3200);
@@ -215,10 +259,26 @@ export function AdminApp() {
   useEffect(() => {
     adminApi
       .getMe()
-      .then((res) => setAdmin(res.admin))
+      .then((res) => {
+        setAdmin(res.admin);
+        adminApi.getMyRole().then((r) => setAdminRole(r.role)).catch(() => undefined);
+      })
       .catch(() => setAdmin(null))
       .finally(() => setAuthLoading(false));
   }, []);
+
+  // Global ⌘K / Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    if (!admin) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [admin]);
 
   const loadTab = useCallback(async () => {
     if (!admin) return;
@@ -255,18 +315,35 @@ export function AdminApp() {
           return next;
         });
       } else if (tab === 'audit') {
-        setAuditLogs((await adminApi.getAuditLogs()).logs);
+        setAuditLogs(
+          (
+            await adminApi.searchAuditLogs({
+              q: auditQuery || undefined,
+              actor: auditActor || undefined,
+              targetType: auditTargetType,
+            })
+          ).logs
+        );
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Failed to load data', 'err');
     } finally {
       setBusy(false);
     }
-  }, [admin, tab, analyticsRange, userSearch, userFilter, spaceSearch, spaceVis, contentType, contentSearch, showDeleted, notify]);
+  }, [admin, tab, analyticsRange, userSearch, userFilter, spaceSearch, spaceVis, contentType, contentSearch, showDeleted, auditQuery, auditActor, auditTargetType, notify]);
 
   useEffect(() => {
     void loadTab();
   }, [loadTab]);
+
+  // Global user-configurable live auto-refresh timer
+  useEffect(() => {
+    if (!admin || autoRefreshSec === 0) return;
+    const t = setInterval(() => {
+      void loadTab();
+    }, autoRefreshSec * 1000);
+    return () => clearInterval(t);
+  }, [admin, autoRefreshSec, loadTab]);
 
   // Auto-refresh live voice every 10s when viewing voice tab
   useEffect(() => {
@@ -464,7 +541,12 @@ export function AdminApp() {
             <Avatar src={admin.avatarUrl} name={admin.name || admin.username} size="md" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-white">{admin.name || admin.username}</p>
-              <p className="truncate text-[10px] text-zinc-500">@{admin.username}</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <p className="truncate text-[10px] text-zinc-500">@{admin.username}</p>
+                <span className="shrink-0 rounded bg-indigo-500/15 border border-indigo-500/25 px-1.5 py-0.2 text-[9px] font-mono uppercase text-indigo-300">
+                  {adminRole.replace('_', ' ')}
+                </span>
+              </div>
             </div>
           </div>
           <button
@@ -496,11 +578,32 @@ export function AdminApp() {
             </h2>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800"
+              title="Command Palette (⌘K / Ctrl+K)"
+            >
+              <Command className="h-3 w-3 text-zinc-400" />
+              <span>Search…</span>
+              <kbd className="rounded bg-zinc-800 px-1 text-[9px] font-mono text-zinc-400">⌘K</kbd>
+            </button>
+            <select
+              value={autoRefreshSec}
+              onChange={(e) => setAutoRefreshSec(Number(e.target.value) as 0 | 10 | 30 | 60)}
+              className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-[11px] text-zinc-300 outline-none"
+              title="Live Auto-Refresh"
+            >
+              <option value={0}>Auto: Off</option>
+              <option value={10}>Auto: 10s</option>
+              <option value={30}>Auto: 30s</option>
+              <option value={60}>Auto: 60s</option>
+            </select>
             <a
               href={WEB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800"
+              className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800"
             >
               Open Nebron <ExternalLink className="h-3 w-3" />
             </a>
@@ -838,10 +941,69 @@ export function AdminApp() {
                 </div>
               )}
 
+              {selectedUserIds.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-950/30 px-4 py-2.5 text-xs">
+                  <span className="font-semibold text-indigo-200">
+                    {selectedUserIds.length} user{selectedUserIds.length === 1 ? '' : 's'} selected
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(['verify', 'unverify', 'ban', 'unban'] as const).map((act) => (
+                      <button
+                        key={act}
+                        type="button"
+                        onClick={async () => {
+                          const run = async () => {
+                            const r = await adminApi.bulkAction({ resource: 'users', action: act, ids: selectedUserIds });
+                            notify(`Bulk ${act}: updated ${r.affected} users`);
+                            setSelectedUserIds([]);
+                            setConfirmState(null);
+                            void loadTab();
+                          };
+                          if (act === 'ban') {
+                            setConfirmState({
+                              title: `Ban ${selectedUserIds.length} selected users?`,
+                              description: 'They will immediately lose access to Nebron.',
+                              confirmWord: 'BAN',
+                              confirmLabel: 'Ban Selected',
+                              run,
+                            });
+                          } else {
+                            await run();
+                          }
+                        }}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] capitalize ${
+                          act === 'ban'
+                            ? 'border-rose-500/30 bg-rose-500/15 text-rose-200'
+                            : 'border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
+                        }`}
+                      >
+                        {act}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedUserIds([])}
+                      className="rounded-lg px-2 py-1 text-[11px] text-zinc-400 hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-left text-zinc-500 border-b border-zinc-800">
+                      <th className="p-3 w-8">
+                        <input
+                          type="checkbox"
+                          checked={usersData.users.length > 0 && selectedUserIds.length === usersData.users.length}
+                          onChange={(e) =>
+                            setSelectedUserIds(e.target.checked ? usersData.users.map((u) => u.userId) : [])
+                          }
+                        />
+                      </th>
                       <th className="p-3">User</th>
                       <th className="p-3">Source / Space</th>
                       <th className="p-3">Followers</th>
@@ -854,16 +1016,31 @@ export function AdminApp() {
                     {usersData.users.map((u) => (
                       <tr key={u.userId} className="hover:bg-zinc-900/40">
                         <td className="p-3">
-                          <div className="flex items-center gap-2.5">
+                          <input
+                            type="checkbox"
+                            checked={selectedUserIds.includes(u.userId)}
+                            onChange={(e) =>
+                              setSelectedUserIds((prev) =>
+                                e.target.checked ? [...prev, u.userId] : prev.filter((id) => id !== u.userId)
+                              )
+                            }
+                          />
+                        </td>
+                        <td className="p-3">
+                          <button
+                            type="button"
+                            onClick={() => setInspectedUserId(u.userId)}
+                            className="flex items-center gap-2.5 text-left group"
+                          >
                             <Avatar src={u.avatarUrl} name={u.name || u.username} size="md" />
                             <div>
-                              <p className="font-semibold text-white flex items-center gap-1">
+                              <p className="font-semibold text-white group-hover:text-indigo-300 flex items-center gap-1">
                                 {u.name || u.username}
                                 {u.verified && <CheckCircle2 className="h-3.5 w-3.5 text-indigo-400" />}
                               </p>
                               <p className="text-[11px] text-zinc-500">@{u.username}</p>
                             </div>
-                          </div>
+                          </button>
                         </td>
                         <td className="p-3">
                           <div className="flex flex-col gap-0.5">
@@ -973,20 +1150,84 @@ export function AdminApp() {
                 </button>
               </div>
 
+              {selectedSpaceIds.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-950/30 px-4 py-2.5 text-xs">
+                  <span className="font-semibold text-indigo-200">{selectedSpaceIds.length} spaces selected</span>
+                  <div className="flex items-center gap-1.5">
+                    {(['verify', 'unverify', 'delete'] as const).map((act) => (
+                      <button
+                        key={act}
+                        type="button"
+                        onClick={() => {
+                          const run = async () => {
+                            const r = await adminApi.bulkAction({ resource: 'spaces', action: act, ids: selectedSpaceIds });
+                            notify(`Bulk ${act}: ${r.affected} spaces affected`);
+                            setSelectedSpaceIds([]);
+                            setConfirmState(null);
+                            void loadTab();
+                          };
+                          if (act === 'delete') {
+                            setConfirmState({
+                              title: `Delete ${selectedSpaceIds.length} spaces?`,
+                              description: 'This permanently deletes all selected spaces.',
+                              confirmWord: 'DELETE',
+                              confirmLabel: 'Delete Spaces',
+                              run,
+                            });
+                          } else {
+                            void run();
+                          }
+                        }}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] capitalize ${
+                          act === 'delete'
+                            ? 'border-rose-500/30 bg-rose-500/15 text-rose-200'
+                            : 'border-zinc-700 bg-zinc-900 text-zinc-200'
+                        }`}
+                      >
+                        {act}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSpaceIds([])}
+                      className="rounded-lg px-2 py-1 text-[11px] text-zinc-400 hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {spacesData.spaces.map((s) => (
                   <div key={s.id} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 flex flex-col gap-3">
                     <div className="flex items-start gap-3">
-                      <Avatar src={s.iconUrl} name={s.name} size="lg" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="truncate text-sm font-semibold text-white">{s.name}</h4>
-                          {s.verified && <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0" />}
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={selectedSpaceIds.includes(s.id)}
+                        onChange={(e) =>
+                          setSelectedSpaceIds((prev) =>
+                            e.target.checked ? [...prev, s.id] : prev.filter((id) => id !== s.id)
+                          )
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setInspectedSpaceId(s.id)}
+                        className="flex items-start gap-3 min-w-0 flex-1 text-left group"
+                      >
+                        <Avatar src={s.iconUrl} name={s.name} size="lg" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="truncate text-sm font-semibold text-white group-hover:text-indigo-300">{s.name}</h4>
+                            {s.verified && <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0" />}
+                          </div>
+                          <p className="text-[11px] text-zinc-400 mt-0.5">
+                            {s.memberCount} members {s.category ? `· ${s.category}` : ''}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          {s.memberCount} members {s.category ? `· ${s.category}` : ''}
-                        </p>
-                      </div>
+                      </button>
                     </div>
                     {s.description && <p className="text-xs text-zinc-400 line-clamp-2">{s.description}</p>}
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
@@ -1029,12 +1270,20 @@ export function AdminApp() {
                         </button>
                         <button
                           type="button"
-                          onClick={async () => {
-                            if (!window.confirm(`Permanently delete space "${s.name}"?`)) return;
-                            await adminApi.deleteSpace(s.id);
-                            notify('Space deleted');
-                            void loadTab();
-                          }}
+                          onClick={() =>
+                            setConfirmState({
+                              title: `Delete space "${s.name}"?`,
+                              description: 'This permanently removes the space. Type its exact name to confirm.',
+                              confirmWord: s.name,
+                              confirmLabel: 'Delete Space',
+                              run: async () => {
+                                await adminApi.deleteSpace(s.id);
+                                notify('Space deleted');
+                                setConfirmState(null);
+                                void loadTab();
+                              },
+                            })
+                          }
                           className="rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 p-1.5 text-rose-300"
                           title="Delete space"
                         >
@@ -1147,54 +1396,94 @@ export function AdminApp() {
 
           {/* BOTS */}
           {tab === 'bots' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {bots.length === 0 ? (
-                <p className="text-sm text-zinc-500">No bots found.</p>
-              ) : (
-                bots.map((b) => (
-                  <div key={b.id} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 space-y-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar src={b.avatarUrl} name={b.name} size="lg" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="truncate text-sm font-semibold text-white">{b.name}</h4>
-                          {b.verified && <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0" />}
+            <div className="space-y-4">
+              {selectedBotIds.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-950/30 px-4 py-2.5 text-xs">
+                  <span className="font-semibold text-indigo-200">{selectedBotIds.length} bots selected</span>
+                  <div className="flex items-center gap-1.5">
+                    {(['verify', 'unverify', 'disable', 'enable'] as const).map((act) => (
+                      <button
+                        key={act}
+                        type="button"
+                        onClick={async () => {
+                          const r = await adminApi.bulkAction({ resource: 'bots', action: act, ids: selectedBotIds });
+                          notify(`Bulk ${act}: ${r.affected} bots updated`);
+                          setSelectedBotIds([]);
+                          void loadTab();
+                        }}
+                        className="rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-[11px] capitalize text-zinc-200"
+                      >
+                        {act}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBotIds([])}
+                      className="rounded-lg px-2 py-1 text-[11px] text-zinc-400 hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {bots.length === 0 ? (
+                  <p className="text-sm text-zinc-500">No bots found.</p>
+                ) : (
+                  bots.map((b) => (
+                    <div key={b.id} className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-4 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedBotIds.includes(b.id)}
+                          onChange={(e) =>
+                            setSelectedBotIds((prev) =>
+                              e.target.checked ? [...prev, b.id] : prev.filter((id) => id !== b.id)
+                            )
+                          }
+                        />
+                        <Avatar src={b.avatarUrl} name={b.name} size="lg" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="truncate text-sm font-semibold text-white">{b.name}</h4>
+                            {b.verified && <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0" />}
+                          </div>
+                          <p className="text-[11px] text-zinc-500">Owner: @{b.ownerUsername || 'unknown'}</p>
                         </div>
-                        <p className="text-[11px] text-zinc-500">Owner: @{b.ownerUsername || 'unknown'}</p>
+                      </div>
+                      {b.description && <p className="text-xs text-zinc-400 line-clamp-2">{b.description}</p>}
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/70">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminApi.toggleBotVerify(b.id, !b.verified);
+                            notify(b.verified ? 'Bot unverified' : 'Bot verified');
+                            void loadTab();
+                          }}
+                          className="rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-[11px] text-indigo-300"
+                        >
+                          {b.verified ? 'Unverify' : 'Verify'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminApi.toggleBotDisable(b.id, !b.disabled);
+                            notify(b.disabled ? 'Bot enabled' : 'Bot disabled');
+                            void loadTab();
+                          }}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] ${
+                            b.disabled
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                          }`}
+                        >
+                          {b.disabled ? 'Enable' : 'Disable'}
+                        </button>
                       </div>
                     </div>
-                    {b.description && <p className="text-xs text-zinc-400 line-clamp-2">{b.description}</p>}
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/70">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await adminApi.toggleBotVerify(b.id, !b.verified);
-                          notify(b.verified ? 'Bot unverified' : 'Bot verified');
-                          void loadTab();
-                        }}
-                        className="rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-[11px] text-indigo-300"
-                      >
-                        {b.verified ? 'Unverify' : 'Verify'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await adminApi.toggleBotDisable(b.id, !b.disabled);
-                          notify(b.disabled ? 'Bot enabled' : 'Bot disabled');
-                          void loadTab();
-                        }}
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] ${
-                          b.disabled
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                            : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                        }`}
-                      >
-                        {b.disabled ? 'Enable' : 'Disable'}
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
           )}
 
@@ -1232,14 +1521,75 @@ export function AdminApp() {
                         {r.participants.map((p) => (
                           <div key={p.userId} className="flex items-center gap-2 rounded-lg bg-zinc-900/70 px-2.5 py-1.5 text-xs">
                             <Avatar src={p.avatarUrl} name={p.name || p.username} />
-                            <span className="flex-1 truncate text-zinc-200">{p.name || p.username}</span>
-                            {p.deafened ? (
-                              <VolumeX className="h-3.5 w-3.5 text-rose-400" />
-                            ) : p.muted ? (
-                              <MicOff className="h-3.5 w-3.5 text-zinc-500" />
-                            ) : (
-                              <Volume2 className="h-3.5 w-3.5 text-emerald-400" />
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => setInspectedUserId(p.userId)}
+                              className="flex-1 truncate text-left text-zinc-200 hover:text-indigo-300"
+                            >
+                              {p.name || p.username}
+                            </button>
+                            <button
+                              type="button"
+                              title={p.muted ? 'Server unmute' : 'Server mute'}
+                              onClick={async () => {
+                                try {
+                                  await adminApi.moderateVoice({
+                                    spaceId: r.spaceId,
+                                    channelId: r.channelId,
+                                    userId: p.userId,
+                                    serverMuted: !p.muted,
+                                  });
+                                  notify(`${p.muted ? 'Unmuted' : 'Muted'} ${p.name || p.username}`);
+                                  void loadTab();
+                                } catch (err) {
+                                  notify(err instanceof Error ? err.message : 'Mute failed', 'err');
+                                }
+                              }}
+                              className={`rounded p-1 hover:bg-zinc-800 ${p.muted ? 'text-amber-400' : 'text-zinc-400'}`}
+                            >
+                              <MicOff className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title={p.deafened ? 'Server undeafen' : 'Server deafen'}
+                              onClick={async () => {
+                                try {
+                                  await adminApi.moderateVoice({
+                                    spaceId: r.spaceId,
+                                    channelId: r.channelId,
+                                    userId: p.userId,
+                                    serverDeafened: !p.deafened,
+                                  });
+                                  notify(`${p.deafened ? 'Undeafened' : 'Deafened'} ${p.name || p.username}`);
+                                  void loadTab();
+                                } catch (err) {
+                                  notify(err instanceof Error ? err.message : 'Deafen failed', 'err');
+                                }
+                              }}
+                              className={`rounded p-1 hover:bg-zinc-800 ${p.deafened ? 'text-rose-400' : 'text-zinc-400'}`}
+                            >
+                              <VolumeX className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Kick from voice channel"
+                              onClick={async () => {
+                                try {
+                                  await adminApi.kickVoice({
+                                    spaceId: r.spaceId,
+                                    channelId: r.channelId,
+                                    userId: p.userId,
+                                  });
+                                  notify(`Kicked ${p.name || p.username} from voice`);
+                                  void loadTab();
+                                } catch (err) {
+                                  notify(err instanceof Error ? err.message : 'Kick failed', 'err');
+                                }
+                              }}
+                              className="rounded p-1 text-rose-400 hover:bg-rose-500/15"
+                            >
+                              <UserX className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         ))}
                       </div>
@@ -1343,6 +1693,22 @@ export function AdminApp() {
             </div>
           )}
 
+          {/* ACQUISITION & FUNNEL */}
+          {tab === 'acquisition' && (
+            <AcquisitionPanel onOpenSpace={(id) => setInspectedSpaceId(id)} notify={notify} />
+          )}
+
+          {/* REPORTS & SAFETY QUEUE */}
+          {tab === 'reports' && (
+            <ReportsPanel onOpenUser={(id) => setInspectedUserId(id)} notify={notify} />
+          )}
+
+          {/* ANNOUNCEMENTS & BANNERS */}
+          {tab === 'announcements' && <AnnouncementsPanel notify={notify} />}
+
+          {/* OPS, BOT ABUSE, FLAGS, RBAC */}
+          {tab === 'ops' && <OpsPanel notify={notify} />}
+
           {/* CRYSTEL PLANS */}
           {tab === 'reels_ml' && <ReelsMlPanel notify={notify} />}
 
@@ -1354,7 +1720,36 @@ export function AdminApp() {
           {/* AUDIT LOGS */}
           {tab === 'audit' && (
             <div className="space-y-3">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
+                  <input
+                    value={auditQuery}
+                    onChange={(e) => setAuditQuery(e.target.value)}
+                    placeholder="Filter action, target ID, or admin…"
+                    className="w-full rounded-xl border border-zinc-800 bg-[#0c0c10] pl-8 pr-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <input
+                  value={auditActor}
+                  onChange={(e) => setAuditActor(e.target.value)}
+                  placeholder="Actor username…"
+                  className="w-40 rounded-xl border border-zinc-800 bg-[#0c0c10] px-3 py-2 text-xs text-white outline-none"
+                />
+                <select
+                  value={auditTargetType}
+                  onChange={(e) => setAuditTargetType(e.target.value)}
+                  className="rounded-xl border border-zinc-800 bg-[#0c0c10] px-3 py-2 text-xs text-zinc-200 outline-none"
+                >
+                  <option value="all">All Targets</option>
+                  <option value="user">user</option>
+                  <option value="space">space</option>
+                  <option value="bot">bot</option>
+                  <option value="report">report</option>
+                  <option value="announcement">announcement</option>
+                  <option value="config">config</option>
+                  <option value="hashtag">hashtag</option>
+                </select>
                 <button
                   type="button"
                   onClick={() => adminApi.downloadCsv('audit-logs').catch(() => notify('Export failed', 'err'))}
@@ -1376,7 +1771,11 @@ export function AdminApp() {
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60">
                     {auditLogs.map((l) => (
-                      <tr key={l.id} className="hover:bg-zinc-900/40">
+                      <tr
+                        key={l.id}
+                        onClick={() => setSelectedAuditLog(l)}
+                        className="hover:bg-zinc-900/50 cursor-pointer"
+                      >
                         <td className="p-3 text-zinc-500 whitespace-nowrap">{formatDate(l.createdAt)}</td>
                         <td className="p-3 text-white font-medium">@{l.actorUsername}</td>
                         <td className="p-3">
@@ -1406,6 +1805,98 @@ export function AdminApp() {
           )}
         </main>
       </div>
+
+      {/* Audit Log JSON Diff / Detail Drawer */}
+      {selectedAuditLog && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]"
+          onClick={() => setSelectedAuditLog(null)}
+        >
+          <aside
+            className="w-full max-w-lg h-full overflow-y-auto border-l border-zinc-800 bg-[#09090d] p-5 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-zinc-800 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-white font-mono">{selectedAuditLog.action}</h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  by @{selectedAuditLog.actorUsername} · {formatDate(selectedAuditLog.createdAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAuditLog(null)}
+                className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl bg-[#0c0c10] border border-zinc-800 p-3">
+                <p className="text-[10px] text-zinc-500 uppercase">Target</p>
+                <p className="font-mono text-white mt-1 break-all">
+                  {selectedAuditLog.targetType}:{selectedAuditLog.targetId}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#0c0c10] border border-zinc-800 p-3">
+                <p className="text-[10px] text-zinc-500 uppercase">IP Address</p>
+                <p className="font-mono text-white mt-1">{selectedAuditLog.ip || '—'}</p>
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#0c0c10] border border-zinc-800 p-3 space-y-2">
+              <p className="text-[10px] font-semibold text-zinc-500 uppercase">Event Payload (JSON)</p>
+              <pre className="text-[11px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all">
+                {JSON.stringify(selectedAuditLog.details ?? {}, null, 2)}
+              </pre>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Global Command Palette (⌘K / Ctrl+K) */}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        tabs={NAV_ITEMS.map((n) => ({ id: n.id, label: n.label }))}
+        onSelectTab={(id) => setTab(id as TabId)}
+        onSelectUser={(uid) => setInspectedUserId(uid)}
+        onSelectSpace={(sid) => setInspectedSpaceId(sid)}
+      />
+
+      {/* User 360° Inspector Drawer */}
+      <UserInspector
+        userId={inspectedUserId}
+        onClose={() => setInspectedUserId(null)}
+        onChanged={() => void loadTab()}
+        onOpenSpace={(sid) => {
+          setInspectedUserId(null);
+          setInspectedSpaceId(sid);
+        }}
+        notify={notify}
+      />
+
+      {/* Space 360° Inspector Drawer */}
+      <SpaceInspector
+        spaceId={inspectedSpaceId}
+        onClose={() => setInspectedSpaceId(null)}
+        onChanged={() => void loadTab()}
+        onOpenUser={(uid) => {
+          setInspectedSpaceId(null);
+          setInspectedUserId(uid);
+        }}
+        notify={notify}
+      />
+
+      {/* Typed Confirmation Modal */}
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title || ''}
+        description={confirmState?.description || ''}
+        confirmWord={confirmState?.confirmWord}
+        confirmLabel={confirmState?.confirmLabel}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={() => confirmState?.run()}
+      />
     </div>
   );
 }

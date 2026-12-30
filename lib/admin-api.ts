@@ -558,6 +558,145 @@ export const adminApi = {
       { method: 'POST' }
     ),
 
+  // Advanced Admin API (12-feature suite)
+  getMyRole: () => apiFetch<{ userId: string; role: AdminRole; capabilities: string[] }>('/admin/me/role'),
+  globalSearch: (q: string) =>
+    apiFetch<GlobalSearchResponse>(`/admin/search?q=${encodeURIComponent(q)}`),
+
+  getUserDetail: (userId: string) =>
+    apiFetch<UserDetailResponse>(`/admin/users/${encodeURIComponent(userId)}/detail`),
+  revokeUserSessions: (userId: string) =>
+    apiFetch<{ ok: boolean; revoked: number }>(`/admin/users/${encodeURIComponent(userId)}/revoke-sessions`, {
+      method: 'POST',
+    }),
+  suspendUser: (userId: string, hours: number | null, reason?: string) =>
+    apiFetch<{ ok: boolean; suspendedUntil: string | null }>(
+      `/admin/users/${encodeURIComponent(userId)}/suspend`,
+      { method: 'PATCH', body: JSON.stringify({ hours, reason }) }
+    ),
+  addUserNote: (userId: string, text: string) =>
+    apiFetch<{ note: AdminNote }>(`/admin/users/${encodeURIComponent(userId)}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+
+  getSpaceDetail: (spaceId: string) =>
+    apiFetch<SpaceDetailResponse>(`/admin/spaces/${encodeURIComponent(spaceId)}/detail`),
+  revokeSpaceInvite: (spaceId: string, code: string) =>
+    apiFetch<{ ok: boolean }>(
+      `/admin/spaces/${encodeURIComponent(spaceId)}/invites/${encodeURIComponent(code)}`,
+      { method: 'DELETE' }
+    ),
+  transferSpaceOwner: (spaceId: string, newOwnerId: string) =>
+    apiFetch<{ ok: boolean }>(`/admin/spaces/${encodeURIComponent(spaceId)}/transfer-owner`, {
+      method: 'PATCH',
+      body: JSON.stringify({ newOwnerId }),
+    }),
+
+  getAcquisition: (days: 7 | 30 | 90 = 30) =>
+    apiFetch<AcquisitionResponse>(`/admin/acquisition?days=${days}`),
+
+  getReports: (status = 'all') =>
+    apiFetch<ReportsResponse>(`/admin/reports?status=${encodeURIComponent(status)}`),
+  updateReport: (
+    id: string,
+    payload: {
+      status: 'open' | 'reviewing' | 'resolved' | 'dismissed';
+      moderatorNote?: string;
+      action?: 'none' | 'ban_user' | 'delete_target';
+    }
+  ) =>
+    apiFetch<{ ok: boolean }>(`/admin/reports/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  banHashtag: (tag: string, reason?: string) =>
+    apiFetch<{ ok: boolean; tag: string }>('/admin/banned-hashtags', {
+      method: 'POST',
+      body: JSON.stringify({ tag, reason }),
+    }),
+  unbanHashtag: (tag: string) =>
+    apiFetch<{ ok: boolean }>(`/admin/banned-hashtags/${encodeURIComponent(tag)}`, {
+      method: 'DELETE',
+    }),
+
+  bulkAction: (payload: {
+    resource: 'users' | 'spaces' | 'bots';
+    action: 'verify' | 'unverify' | 'ban' | 'unban' | 'disable' | 'enable' | 'delete';
+    ids: string[];
+  }) =>
+    apiFetch<{ ok: boolean; affected: number }>('/admin/bulk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  moderateVoice: (payload: {
+    spaceId: string;
+    channelId: string;
+    userId: string;
+    serverMuted?: boolean;
+    serverDeafened?: boolean;
+  }) =>
+    apiFetch<{ ok: boolean }>('/admin/voice/moderate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  kickVoice: (payload: { spaceId: string; channelId: string; userId: string }) =>
+    apiFetch<{ ok: boolean }>('/admin/voice/kick', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getAnnouncements: () => apiFetch<{ announcements: AnnouncementItem[] }>('/admin/announcements'),
+  createAnnouncement: (payload: {
+    title: string;
+    message: string;
+    severity: 'info' | 'warning' | 'critical' | 'release';
+    audience: 'all' | 'web' | 'desktop' | 'mobile' | 'admins';
+    dismissible: boolean;
+    ctaLabel?: string;
+    ctaUrl?: string;
+    expiresAt?: string | null;
+  }) =>
+    apiFetch<{ ok: boolean; id: string }>('/admin/announcements', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  toggleAnnouncement: (id: string, active: boolean) =>
+    apiFetch<{ ok: boolean }>(`/admin/announcements/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ active }),
+    }),
+  deleteAnnouncement: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/admin/announcements/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getBotAbuse: () => apiFetch<{ bots: BotAbuseItem[] }>('/admin/bots/abuse'),
+  revokeBotToken: (botId: string) =>
+    apiFetch<{ ok: boolean }>(`/admin/bots/${encodeURIComponent(botId)}/revoke-token`, {
+      method: 'POST',
+    }),
+
+  getObservability: () => apiFetch<ObservabilityResponse>('/admin/observability'),
+
+  getRbac: () => apiFetch<RbacResponse>('/admin/rbac'),
+  updateAdminRole: (userId: string, role: AdminRole) =>
+    apiFetch<{ ok: boolean; userId: string; role: AdminRole }>(
+      `/admin/rbac/${encodeURIComponent(userId)}`,
+      { method: 'PUT', body: JSON.stringify({ role }) }
+    ),
+
+  searchAuditLogs: (params: { q?: string; action?: string; actor?: string; targetType?: string; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.action) qs.set('action', params.action);
+    if (params.actor) qs.set('actor', params.actor);
+    if (params.targetType && params.targetType !== 'all') qs.set('targetType', params.targetType);
+    if (params.limit) qs.set('limit', String(params.limit));
+    return apiFetch<{ logs: AuditLogItem[] }>(`/admin/audit-logs/search?${qs}`);
+  },
+
   async downloadCsv(resource: 'users' | 'spaces' | 'audit-logs') {
     const token = getStoredToken();
     const res = await fetch(`${ADMIN_API_URL}/admin/export/${resource}`, {
@@ -635,4 +774,276 @@ export interface ReelsMlResponse {
     updatedAt: string | null;
   }>;
   checkedAt: string;
+}
+
+export type AdminRole = 'super_admin' | 'moderator' | 'support' | 'analyst';
+
+export interface GlobalSearchResponse {
+  users: Array<{
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+    isBanned: boolean;
+  }>;
+  spaces: Array<{
+    id: string;
+    name: string;
+    iconUrl: string | null;
+    memberCount: number;
+    verified: boolean;
+  }>;
+  bots: Array<{
+    botId: string;
+    name: string;
+    avatarUrl: string | null;
+    verified: boolean;
+    disabled: boolean;
+  }>;
+  reports: Array<{
+    id: string;
+    targetType: string;
+    targetId: string;
+    reason: string;
+    status: string;
+  }>;
+}
+
+export interface AdminNote {
+  id: string;
+  authorUsername: string;
+  text: string;
+  createdAt: string | null;
+}
+
+export interface UserDetailResponse {
+  user: {
+    userId: string;
+    username: string;
+    name: string | null;
+    bio: string | null;
+    email: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+    isBanned: boolean;
+    banReason: string | null;
+    suspendedUntil: string | null;
+    suspendReason: string | null;
+    isPrivate: boolean;
+    isAdmin: boolean;
+    adminRole: AdminRole | null;
+    followerCount: number;
+    followingCount: number;
+    connectedAccounts: Array<{
+      provider?: string;
+      username?: string;
+      displayName?: string;
+      profileUrl?: string;
+      verified?: boolean;
+    }>;
+    signupPlatform: string | null;
+    signupReferrer: string | null;
+    signupInviteCode: string | null;
+    signupSpaceId: string | null;
+    signupSpaceName: string | null;
+    signupAttributedAt: string | null;
+    createdAt: string | null;
+    lastLoginAt: string | null;
+  };
+  stats: { posts: number; reels: number; stories: number; spaces: number };
+  subscription: {
+    planId: string;
+    billingCycle: string | null;
+    expiresAt: string | null;
+    grantedBy: string | null;
+    active: boolean;
+  } | null;
+  sessions: Array<{
+    id: string;
+    userAgent: string | null;
+    ip: string | null;
+    createdAt: string | null;
+    lastUsedAt: string | null;
+    expiresAt: string | null;
+  }>;
+  spaces: Array<{
+    spaceId: string;
+    name: string;
+    iconUrl: string | null;
+    memberCount: number;
+    verified: boolean;
+    joinedAt: string | null;
+  }>;
+  reports: Array<{
+    id: string;
+    reason: string;
+    targetType: string;
+    status: string;
+    createdAt: string | null;
+  }>;
+  notes: AdminNote[];
+}
+
+export interface SpaceDetailResponse {
+  space: {
+    id: string;
+    name: string;
+    description: string | null;
+    iconUrl: string | null;
+    bannerUrl: string | null;
+    visibility: string;
+    category: string | null;
+    verified: boolean;
+    memberCount: number;
+    ownerId: string | null;
+    createdAt: string | null;
+  };
+  owner: {
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+  } | null;
+  stats: {
+    channels: number;
+    textChannels: number;
+    voiceChannels: number;
+    categories: number;
+    roles: number;
+    bans: number;
+    signupsViaSpace: number;
+  };
+  invites: Array<{
+    code: string;
+    creatorId: string | null;
+    uses: number;
+    maxUses: number | null;
+    expiresAt: string | null;
+    revokedAt: string | null;
+    createdAt: string | null;
+  }>;
+  bots: Array<{
+    botId: string;
+    name: string;
+    avatarUrl: string | null;
+    verified: boolean;
+    disabled: boolean;
+  }>;
+  signups: Array<{
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    inviteCode: string | null;
+    platform: string | null;
+    createdAt: string | null;
+  }>;
+}
+
+export interface AcquisitionResponse {
+  days: number;
+  totalUsers: number;
+  signupsInRange: number;
+  spaceInviteSignupsInRange: number;
+  byPlatform: Array<{ platform: string; count: number }>;
+  bySpace: Array<{ spaceId: string; spaceName: string; count: number }>;
+  byReferrer: Array<{ referrer: string; count: number }>;
+  dailySeries: Array<{ date: string; label: string; total: number; spaceInvite: number }>;
+  topInvites: Array<{ code: string; spaceId: string; spaceName: string; uses: number; revoked: boolean }>;
+  retention: {
+    d1Pct: number;
+    d1Eligible: number;
+    d7Pct: number;
+    d7Eligible: number;
+    d30Pct: number;
+    d30Eligible: number;
+  };
+}
+
+export interface ReportItem {
+  id: string;
+  targetType: string;
+  targetId: string;
+  reason: string;
+  details: string | null;
+  status: 'open' | 'reviewing' | 'resolved' | 'dismissed';
+  moderatorNote: string | null;
+  reviewedBy: string | null;
+  reporter: { userId: string; username: string; name: string | null; avatarUrl: string | null } | null;
+  targetOwner: { userId: string; username: string; name: string | null; avatarUrl: string | null } | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface ReportsResponse {
+  reports: ReportItem[];
+  counts: Record<string, number>;
+  bannedHashtags: Array<{ tag: string; reason: string | null; createdAt: string | null }>;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  message: string;
+  severity: 'info' | 'warning' | 'critical' | 'release';
+  audience: 'all' | 'web' | 'desktop' | 'mobile' | 'admins';
+  dismissible: boolean;
+  active: boolean;
+  ctaLabel: string | null;
+  ctaUrl: string | null;
+  createdBy: string | null;
+  createdAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface BotAbuseItem {
+  botId: string;
+  name: string;
+  avatarUrl: string | null;
+  ownerId: string | null;
+  ownerUsername: string | null;
+  verified: boolean;
+  disabled: boolean;
+  installs: number;
+  actions24h: number;
+  errors24h: number;
+  lastActionAt: string | null;
+  totalMessages: number;
+  totalApiCalls: number;
+  createdAt: string | null;
+}
+
+export interface ObservabilityResponse {
+  runtime: { uptimeSec: number; rssMb: number; heapUsedMb: number; nodeVersion: string };
+  databases: Array<{
+    name: string;
+    collections: number;
+    objects: number;
+    dataSizeMb: number;
+    storageSizeMb: number;
+  }>;
+  redis: Record<string, string>;
+  latencies: Array<{ name: string; status: string; httpCode: number; latencyMs: number }>;
+  recentErrors: Array<{
+    id: string;
+    source: string;
+    action: string;
+    message: string;
+    createdAt: string | null;
+  }>;
+  checkedAt: string;
+}
+
+export interface RbacResponse {
+  admins: Array<{
+    userId: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    role: AdminRole;
+    isEnvOwner: boolean;
+  }>;
+  roles: Array<{ id: AdminRole; label: string; description: string }>;
 }
